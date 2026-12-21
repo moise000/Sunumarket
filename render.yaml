@@ -1,0 +1,39 @@
+# Déploiement Render (« Blueprint »). Le disque persistant est indispensable : il garde la base, les images et les sauvegardes.
+services:
+  - type: web
+    name: sunumarket
+    runtime: node
+    plan: starter            # un disque persistant n'existe pas sur l'offre gratuite
+    buildCommand: "echo ok"  # aucune dépendance à installer
+    startCommand: npm start
+    healthCheckPath: /sante
+    autoDeploy: true
+    disk:
+      name: sunumarket-data
+      mountPath: /var/data
+      sizeGB: 5
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SEED_DEMO
+        value: "false"
+      - key: DATABASE_URL
+        value: /var/data/marche.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: PRIVATE_DIR
+        value: /var/data/private
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false          # à saisir : https://votre-domaine
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false

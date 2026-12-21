@@ -7,6 +7,7 @@ import { HttpError } from '../../lib/http.js';
 import { setFlash, audit } from '../../lib/security.js';
 import { adminLayout, csrf, ico, pill } from '../../views/admin.js';
 import { ORDER_STATUS, PAYMENT_METHODS } from '../../lib/constants.js';
+import { searchClause } from '../../lib/adminsearch.js';
 import { runBackup, listBackups, systemInfo, isBackupName } from '../../lib/maintenance.js';
 
 const mb = (n) => (n >= 1 << 30 ? `${(n / (1 << 30)).toFixed(2)} Go` : n >= 1 << 20 ? `${(n / (1 << 20)).toFixed(1)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
@@ -65,7 +66,7 @@ export function exportOrders(ctx) {
   const from = /^\d{4}-\d{2}-\d{2}$/.test(ctx.query.du || '') ? ctx.query.du : ''; const to = /^\d{4}-\d{2}-\d{2}$/.test(ctx.query.au || '') ? ctx.query.au : '';
   const w = []; const a = [];
   if (st) { w.push('o.status = ?'); a.push(st); }
-  if (q) { w.push("(o.code LIKE ? ESCAPE '\\' OR o.customer_name LIKE ? ESCAPE '\\' OR o.phone LIKE ? ESCAPE '\\')"); a.push(like(q), like(q), like(q)); }
+  if (q) { const c = searchClause({ from: 'orders', idExpr: 'orders.id', cols: ['code', 'customer_name', 'phone', 'payment_ref'], q }); w.push(c.sql.replace('orders.id', 'o.id')); a.push(...c.args); }
   if (from) { w.push('date(o.created_at) >= ?'); a.push(from); } if (to) { w.push('date(o.created_at) <= ?'); a.push(to); }
   const rows = db.all(`SELECT o.*, d.name AS driver FROM orders o LEFT JOIN delivery_people d ON d.id = o.delivery_person_id ${w.length ? 'WHERE ' + w.join(' AND ') : ''} ORDER BY o.id DESC LIMIT 50000`, ...a);
   sendCsv(ctx, `commandes-${new Date().toISOString().slice(0, 10)}.csv`, [

@@ -54,3 +54,38 @@ test('import du catalogue : création, mise à jour, erreurs', async () => {
   assert.ok(app.db.get("SELECT 1 FROM stock_movements WHERE product_id = ? AND reason = 'Import CSV' AND delta = 8", p.id));
   const bad = await send('foo;bar\n1;2\n'); assert.equal(bad.status, 400);
 });
+
+test('recherche admin : accents, majuscules, œ, téléphone avec espaces', async () => {
+  const names = app.db.all("SELECT name FROM products WHERE kind = 'product' AND published = 1").map((r) => r.name);
+  const accented = names.find((n) => /[éèêàçœ]/i.test(n));
+  if (accented) {
+    const plain = accented.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/gi, 'oe').toUpperCase();
+    const r = await c.get(`/admin/produits?q=${encodeURIComponent(plain)}`);
+    assert.ok(r.text.includes(accented.replace(/&/g, '&amp;')) || r.text.includes(accented), `« ${plain} » doit trouver « ${accented} »`);
+  }
+  const o = app.db.get('SELECT * FROM orders ORDER BY id LIMIT 1');
+  if (o) {
+    const spaced = `+221 ${o.phone.slice(0, 2)} ${o.phone.slice(2, 5)} ${o.phone.slice(5)}`;
+    const r = await c.get(`/admin/commandes?q=${encodeURIComponent(spaced)}`);
+    assert.ok(r.text.includes(o.code), 'téléphone avec +221 et espaces');
+    const r2 = await c.get(`/admin/commandes?q=${encodeURIComponent(o.code.toLowerCase())}`);
+    assert.ok(r2.text.includes(o.code), 'code en minuscules');
+  }
+  const none = await c.get('/admin/produits?q=zzzzintrouvable'); assert.equal(none.status, 200);
+});
+
+test('XSS : les champs saisis par les clients sont échappés partout (admin, suivi, WhatsApp)', async () => {
+  const { formToken, sleep } = await import('./helpers.js');
+  const evil = '<img src=x onerror=alert(1)>';
+  const cl = client(app.base);
+  const pid = app.db.get("SELECT id FROM products WHERE kind = 'product' AND published = 1 AND stock > 5 ORDER BY id").id;
+  await cl.post('/panier/ajouter', { body: { id: pid, qty: 1 } });
+  const page = await cl.get('/commande'); await sleep(2100);
+  const zone = app.db.get('SELECT id FROM delivery_zones ORDER BY id').id;
+  const r = await cl.post('/commande', { body: { _t: formToken(page.text), customer_name: evil, phone: '77 999 88 77', address: evil, landmark: evil, note: evil, zone_id: zone, payment: 'cod' } });
+  assert.equal(r.status, 303);
+  const o = app.db.get('SELECT id, code FROM orders ORDER BY id DESC');
+  const pages = [await cl.get(r.location), await c.get('/admin/commandes'), await c.get(`/admin/commandes/${o.id}`), await c.get('/admin/clients'), await c.get('/admin/')];
+  for (const [i, p] of pages.entries()) { assert.equal(p.status, 200); assert.ok(!p.text.includes('<img src=x onerror'), 'balise non échappée dans la page n°' + i); }
+  assert.ok(pages[2].text.includes('&lt;img'), 'échappé dans le détail');
+});

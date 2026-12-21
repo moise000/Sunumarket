@@ -1,4 +1,5 @@
 import { html, raw, slugify, sanitizeHtml, formatDate, formatDateTime, plainText, truncate } from '../../lib/html.js';
+import { searchClause } from '../../lib/adminsearch.js';
 import { db } from '../../db.js';
 import { HttpError } from '../../lib/http.js';
 import { validate } from '../../lib/validate.js';
@@ -76,7 +77,11 @@ export function crud(R) {
     const q = String(ctx.query.q || '').trim().slice(0, 80);
     const page = Math.max(1, parseInt(ctx.query.page, 10) || 1);
     const where = R.where ? [R.where] : []; const args = [];
-    if (q && R.search?.length) { where.push('(' + R.search.map((c) => `${c} LIKE ? ESCAPE '\\'`).join(' OR ') + ')'); R.search.forEach(() => args.push(`%${q.replace(/[\\%_]/g, (c) => '\\' + c)}%`)); }
+    if (q && R.search?.length) {
+      const idExpr = R.from ? `${R.from.split(/\s+/)[1]}.id` : `${R.table}.id`;
+      const c = searchClause({ from: R.from || R.table, idExpr, cols: R.search, q, baseWhere: R.where || '' });
+      where.push(c.sql); args.push(...c.args);
+    }
     for (const flt of R.filters || []) { const val = String(ctx.query[flt.name] || ''); if (val && flt.options.some(([k]) => k === val)) { where.push(flt.where); args.push(...(flt.args ? flt.args(val) : [val])); } }
     const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
     const from = R.from || R.table;

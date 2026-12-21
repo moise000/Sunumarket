@@ -462,7 +462,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .summary { border-radius: 22px; padding: 24px; }
 @media (max-width: 720px) {
   .cart__line { grid-template-columns: 72px minmax(0, 1fr) 34px; grid-template-areas: "pic info rm" "pic qty total"; gap: 8px 12px; }
-  .cart__pic { grid-area: pic; } .cart__info { grid-area: info; } .cart__rm { grid-area: rm; } .cart__qty { grid-area: qty; } .cart__total { grid-area: total; text-align: right; align-self: center; }
+  .cart__pic { grid-area: pic; } .cart__info { grid-area: info; } .cart__rm { grid-area: rm; } .cart__qty { grid-area: qty; } .cart__total { grid-area: total; }
   .cart__pic .pic { width: 72px; }
 }
 .pic--empty::after, .pic--empty::before { content: none !important; display: none !important; }
@@ -519,3 +519,22 @@ h1, h2, h3 { letter-spacing: -.02em; }
 /* Zones tactiles confortables (≥ 44 px) pour les liens de texte sur écrans tactiles */
 @media (pointer: coarse) { .ftr ul:not(.paybadges) a { display: inline-block; padding: 11px 4px; min-height: 44px; box-sizing: border-box; } }
 @media (pointer: coarse) { ol a[href="/"], .ftr__legal a, .ftr span a { display: inline-block; padding: 12px 6px; } }
+
+/* ── Panier sur mobile : une ligne = [photo | nom + prix unitaire | ×] puis [quantité ......... total] ── */
+.cart__unit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; } .cart__unit b { font-weight: 700; color: var(--ink); white-space: nowrap; } .cart__unit .price__old { white-space: nowrap; }
+.cart__total { white-space: nowrap; }
+@media (max-width: 720px) {
+  .cart__line { position: relative; grid-template-columns: 72px minmax(0, 1fr) auto; grid-template-areas: "pic info info" "qty qty total"; gap: 10px 12px; align-items: start; padding: 14px; }
+  .cart__info { padding-right: 34px; font-size: .92rem; } .cart__name { line-height: 1.3; }
+  .cart__rm { position: absolute; top: 8px; right: 8px; }
+  .cart__qty { align-self: center; } .cart__total { align-self: center; justify-self: end; font-size: 1.1rem; }
+  .cart__line { border-radius: 0; }
+}
+@media (max-width: 720px) { .summary { padding: 20px 16px; border-radius: 18px; } .summary .coupon, .summary form.coupon { flex-wrap: wrap; } }
+
+/* ── Accessibilité : contrastes AA (texte blanc sur orange ≥ 4,5:1, prix barrés lisibles) ── */
+.btn--accent { background: linear-gradient(180deg, #d9660a, #bd4f00); box-shadow: 0 8px 20px -8px rgba(189,79,0,.7); }
+.qadd__btn { background: linear-gradient(180deg, #de6c0b, #c25400); }
+.tag--promo, .pcard__tags .tag--promo { background: linear-gradient(180deg, #d4620a, #b84b00); color: #fff; }
+.cart-link__count { background: #c25400; }
+.pcard .price__old, .price__old { color: #5f6f67; }

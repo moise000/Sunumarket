@@ -151,3 +151,18 @@
     Promise.all(jobs).then(() => form.requestSubmit(e.submitter || undefined));
   }, true);
 })();
+
+/* Recherche instantanée : la liste se filtre pendant la frappe (le bouton « Filtrer » reste disponible). */
+(() => {
+  const KEY = 'adm-search-focus';
+  document.querySelectorAll('form[role=search] input[type=search]').forEach((input) => {
+    let t;
+    input.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => { try { sessionStorage.setItem(KEY, input.id); } catch (e) {} input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit(); }, 500);
+    });
+    try {
+      if (sessionStorage.getItem(KEY) === input.id) { sessionStorage.removeItem(KEY); input.focus(); const n = input.value.length; input.setSelectionRange(n, n); }
+    } catch (e) {}
+  });
+})();

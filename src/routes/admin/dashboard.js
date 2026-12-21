@@ -3,6 +3,7 @@ import { db } from '../../db.js';
 import { adminLayout, barChart, ico, pill } from '../../views/admin.js';
 import { ORDER_STATUS, ORDER_TONE } from '../../lib/constants.js';
 import { fcfa, paymentMethods } from '../../lib/shop.js';
+import { getSettings } from '../../lib/settings.js';
 
 const daysBack = (n) => { const out = []; for (let i = n - 1; i >= 0; i--) out.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)); return out; };
 const fmtDay = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
@@ -16,6 +17,23 @@ function series(days, sql) {
   return list.map((d) => ({ label: fmtDay(d), value: m.get(d) || 0 }));
 }
 
+function launchChecklist(ctx) {
+  const st = getSettings();
+  const items = [
+    ['Ajouter vos produits', n("SELECT COUNT(*) FROM products WHERE kind = 'product' AND published = 1") > 0, '/admin/import-produits', 'Importez un fichier CSV ou ajoutez-les un par un.'],
+    ['Créer vos zones de livraison et leurs frais', n('SELECT COUNT(*) FROM delivery_zones WHERE active = 1') > 0, '/admin/zones-livraison', 'Sans zone, personne ne peut commander.'],
+    ['Renseigner le téléphone et le WhatsApp de la boutique', !!(st.phone && st.whatsapp), '/admin/parametres', 'Affichés dans l’en-tête, le pied de page et la page Contact.'],
+    ['Configurer le paiement Wave / Orange Money', (st.enable_wave === '1' && st.wave_number) || (st.enable_om === '1' && st.om_number) ? true : false, '/admin/parametres', 'Numéro et nom du titulaire, affichés au client.'],
+    ['Ajouter votre logo', !!st.logo, '/admin/parametres', 'Facultatif mais recommandé.'],
+    ['Compléter mentions légales et conditions de vente', !/Exemple|à compléter|\[/i.test(String(st.legal_notice || '')) && String(st.legal_notice || '').length > 80, '/admin/parametres', 'Nom de l’entreprise, NINEA, adresse.'],
+    ['Activer la double authentification (2FA)', !!db.value('SELECT totp_enabled FROM admins WHERE id = ?', ctx.admin.id), '/admin/compte', 'Protège l’administration contre le vol de mot de passe.'],
+  ];
+  const left = items.filter((i) => !i[1]);
+  if (!left.length) return '';
+  return html`<section class="panel launch"><h2>Pour ouvrir la boutique <small class="muted">${items.length - left.length} sur ${items.length} faits</small></h2>
+    <ul class="list">${items.map(([label, done, href, hint]) => html`<li><span>${done ? pill('Fait', 'success') : pill('À faire', 'accent')} <strong>${label}</strong><br><small class="muted">${hint}</small></span>${done ? '' : html`<a class="btn btn--ghost btn--sm" href="${href}">Ouvrir</a>`}</li>`)}</ul></section>`;
+}
+
 export function dashboard(ctx) {
   const today = new Date().toISOString().slice(0, 10);
   const sales14 = series(14, `SELECT substr(created_at,1,10) AS day, SUM(total) AS n FROM orders WHERE ${SALES} AND substr(created_at,1,10) >= ? GROUP BY day`);
@@ -24,6 +42,7 @@ export function dashboard(ctx) {
   const top = db.all(`SELECT oi.name, SUM(oi.qty) AS q FROM order_items oi JOIN orders o ON o.id = oi.order_id WHERE o.${SALES} AND substr(o.created_at,1,10) >= ? GROUP BY oi.name ORDER BY q DESC LIMIT 5`, daysBack(30)[0]);
   const pending = n("SELECT COUNT(*) FROM orders WHERE status = 'new'");
   const body = html`
+  ${launchChecklist(ctx)}
   ${paymentMethods().length < 2 ? html`<div class="alert alert--info" role="status"><span>Le paiement Wave / Orange Money n’est pas encore actif : les clients ne voient que « paiement à la livraison ». <a href="/admin/parametres">Renseignez vos numéros et cochez « Accepter Wave » / « Accepter Orange Money »</a> (section Paiement).</span></div>` : ''}
   <section class="stats" aria-label="Chiffres clés">
     ${stat('Commandes à confirmer', pending, 'fa-cart-shopping', '/admin/commandes?statut=new', pending ? 'stat--alert' : '')}

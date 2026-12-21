@@ -46,7 +46,8 @@ export const config = {
   dbFile: resolvePath(dbFile),
   uploadDir: resolvePath(env.UPLOAD_DIR || './uploads'),
   privateDir: resolvePath(env.PRIVATE_DIR || './data/private'),
-  backupDir: resolvePath('./data/backups'),
+  // Les sauvegardes vivent à côté de la base (donc sur le disque persistant de l'hébergeur).
+  backupDir: env.BACKUP_DIR ? resolvePath(env.BACKUP_DIR) : path.join(path.dirname(resolvePath(dbFile)), 'backups'),
   publicDir: path.join(ROOT, 'public'),
   migrationsDir: path.join(ROOT, 'src', 'migrations'),
   sessionSecret: env.SESSION_SECRET || '',

@@ -60,3 +60,12 @@ Au premier démarrage : base créée, compte administrateur créé (ADMIN_EMAIL 
 - **Exports** : commandes et clients en CSV (Excel, `;`, UTF-8) depuis la liste des commandes. **Import** du catalogue : Admin → Import CSV (modèle téléchargeable).
 - **Production** : `SEED_DEMO=false`, `APP_URL` en https, `TRUST_PROXY=true` derrière un proxy, disque persistant pour `data/`, nouveau `SESSION_SECRET`, mot de passe admin changé, 2FA activée.
 - **WhatsApp client** : un message est préparé à la réception et à chaque changement de statut (page de la commande → « Messages WhatsApp au client »). Sans configuration, l'admin l'envoie d'un clic. Avec `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_ID` (API WhatsApp Business de Meta, voir `.env.example`), l'envoi est automatique (3 essais, puis « Échec » avec renvoi manuel). Pour écrire à un client qui n'a pas contacté la boutique depuis 24 h, Meta impose un modèle approuvé : renseignez `WHATSAPP_TEMPLATE` (une variable `{{1}}`).
+
+## Déploiement sur Render (+ GitHub)
+
+1. Poussez le dossier sur GitHub. Le fichier `.gitignore` empêche d'envoyer `.env`, la base `data/` et les images `uploads/` : **vérifiez qu'aucun de ces éléments n'est déjà sur GitHub** (sinon changez SESSION_SECRET et les mots de passe).
+2. Sur Render : New → Blueprint → choisissez le dépôt (le fichier `render.yaml` crée le service, le disque persistant `/var/data` et les variables).
+3. Renseignez les variables « à saisir » : `APP_URL` (https://votre-domaine), `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `CLOUDINARY_URL`. `SESSION_SECRET` est généré automatiquement.
+4. Les sauvegardes sont écrites à côté de la base (`/var/data/backups`). Téléchargez-en une régulièrement depuis Admin → Système.
+5. Offre gratuite de Render : pas de disque persistant, donc les commandes seraient perdues à chaque redémarrage — prenez au minimum l'offre « Starter » avec disque.
+6. Au premier lancement, le tableau de bord de l'admin affiche la liste « Pour ouvrir la boutique » (produits, zones de livraison, paiement, contact, 2FA…).

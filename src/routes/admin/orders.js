@@ -6,6 +6,7 @@ import { adminLayout, csrf, ico, pill, pagination } from '../../views/admin.js';
 import { ORDER_STATUS, ORDER_STEPS, ORDER_TONE, PAYMENT_METHODS, PAYMENT_STATUS } from '../../lib/constants.js';
 import { fcfa, setOrderStatus } from '../../lib/shop.js';
 import { getSettings } from '../../lib/settings.js';
+import { searchClause } from '../../lib/adminsearch.js';
 import { messageFor, whatsappEnabled } from '../../lib/notify.js';
 
 const PER = 20;
@@ -20,7 +21,7 @@ export function ordersList(ctx) {
   const where = []; const args = [];
   if (pay) where.push(toValidate);
   if (st) { where.push('status = ?'); args.push(st); }
-  if (q) { where.push("(code LIKE ? ESCAPE '\\' OR customer_name LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')"); args.push(like(q), like(q), like(q)); }
+  if (q) { const c = searchClause({ from: 'orders', idExpr: 'orders.id', cols: ['code', 'customer_name', 'phone', 'payment_ref'], q }); where.push(c.sql); args.push(...c.args); }
   const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
   const total = db.value(`SELECT COUNT(*) FROM orders ${w}`, ...args);
   const rows = db.all(`SELECT * FROM orders ${w} ORDER BY id DESC LIMIT ? OFFSET ?`, ...args, PER, (page - 1) * PER);
@@ -264,7 +265,8 @@ export function orderSlip(ctx) {
 export function customersList(ctx) {
   const q = String(ctx.query.q || '').trim().slice(0, 60);
   const page = Math.max(1, parseInt(ctx.query.page, 10) || 1);
-  const w = q ? "WHERE (customer_name LIKE ? ESCAPE '\\' OR phone LIKE ? ESCAPE '\\')" : ''; const a = q ? [like(q), like(q)] : [];
+  const cs = q ? searchClause({ from: 'orders', idExpr: 'orders.id', cols: ['customer_name', 'phone'], q }) : null;
+  const w = cs ? `WHERE ${cs.sql}` : ''; const a = cs ? cs.args : [];
   const total = db.value(`SELECT COUNT(DISTINCT phone) FROM orders ${w}`, ...a);
   const rows = db.all(`SELECT phone, MAX(customer_name) AS name, MAX(zone_name) AS zone, COUNT(*) AS n, SUM(CASE WHEN status <> 'cancelled' THEN total ELSE 0 END) AS spent, MAX(created_at) AS last FROM orders ${w} GROUP BY phone ORDER BY last DESC LIMIT ? OFFSET ?`, ...a, PER, (page - 1) * PER);
   const body = html`<div class="panel">
@@ -280,7 +282,7 @@ export function stockPage(ctx) {
   const q = String(ctx.query.q || '').trim().slice(0, 60); const low = ctx.query.bas === '1';
   const page = Math.max(1, parseInt(ctx.query.page, 10) || 1);
   const where = ["kind = 'product'"]; const args = [];
-  if (q) { where.push("(name LIKE ? ESCAPE '\\' OR sku LIKE ? ESCAPE '\\')"); args.push(like(q), like(q)); }
+  if (q) { const c = searchClause({ from: 'products', idExpr: 'products.id', cols: ['name', 'sku', 'brand'], q, baseWhere: "kind = 'product'" }); where.push(c.sql); args.push(...c.args); }
   if (low) where.push('stock <= low_stock');
   const w = 'WHERE ' + where.join(' AND ');
   const total = db.value(`SELECT COUNT(*) FROM products ${w}`, ...args);
