@@ -8,6 +8,11 @@ import { ico, alertBox } from './ui.js';
 
 export const absoluteUrl = (p = '/') => new URL(p, config.appUrl).toString();
 
+/** Logo : le logo large de la marque par défaut ; un logo envoyé depuis l'admin remplace l'ensemble (image + nom). */
+const brandMark = (s, h) => (s.logo
+  ? html`<img src="${s.logo}" alt="" width="${h}" height="${h}"><span>${s.site_name}</span>`
+  : html`<picture><source srcset="/img/sunumarket.webp" type="image/webp"><img class="brand__wide" src="/img/sunumarket.png" alt="${s.site_name}" width="${Math.round(h * 3.07)}" height="${h}" decoding="async"></picture>`);
+
 const NAV = [
   { label: 'Boutique', href: '/boutique' },
   { label: 'Promotions', href: '/promotions' },
@@ -33,11 +38,11 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>${full}</title>
   <meta name="description" content="${desc}">
-  <meta name="theme-color" content="#0d5236">
+  <meta name="theme-color" content="#0e6a09">
   ${noindex ? html`<meta name="robots" content="noindex, nofollow">` : html`<link rel="canonical" href="${url}">`}
   <meta property="og:type" content="website"><meta property="og:site_name" content="${s.site_name}"><meta property="og:title" content="${full}"><meta property="og:description" content="${desc}"><meta property="og:url" content="${url}">
-  ${image ? html`<meta property="og:image" content="${image}">` : ''}
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="manifest" href="/manifest.webmanifest">
+  <meta property="og:image" content="${image || absoluteUrl('/img/og.jpg')}">${image ? '' : html`<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">`}
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
@@ -51,7 +56,7 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
   <header class="hdr" id="header">
     <div class="container hdr__row">
       <button class="hdr__burger" type="button" aria-controls="drawer" aria-expanded="false" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
-      <a class="brand" href="/" aria-label="${s.site_name} — accueil"><img src="${s.logo || '/img/logo.svg'}" alt="" width="40" height="40"><span>${s.site_name}</span></a>
+      <a class="brand ${s.logo ? '' : 'brand--wide'}" href="/" aria-label="${s.site_name} — accueil">${brandMark(s, 44)}</a>
       <form class="search" method="get" action="/boutique" role="search" data-search>
         <label class="sr-only" for="q">Rechercher un produit</label>
         <input class="search__input" id="q" type="search" name="q" value="${ctx.path === '/boutique' ? ctx.query.q || '' : ''}" placeholder="Rechercher : riz, huile, lait…" maxlength="60" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="q-list" aria-autocomplete="list">
@@ -77,7 +82,7 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
   </main>
   <footer class="ftr">
     <div class="container ftr__grid">
-      <div><a class="brand brand--light" href="/"><img src="${s.logo || '/img/logo.svg'}" alt="" width="36" height="36"><span>${s.site_name}</span></a><p>${s.slogan}</p>
+      <div><a class="brand brand--light ${s.logo ? '' : 'brand--wide brand--card'}" href="/" aria-label="${s.site_name} — accueil">${brandMark(s, 48)}</a><p>${s.slogan}</p>
         ${s.hours ? html`<p class="muted-l">${ico('fa-truck')} ${s.hours}</p>` : ''}
         <ul class="paybadges" aria-label="Modes de paiement acceptés"><li>À la livraison</li><li>Wave</li><li>Orange Money</li></ul></div>
       <div><h2>Rayons</h2><ul>${cats.slice(0, 7).map((c) => html`<li><a href="/categorie/${c.slug}">${c.name}</a></li>`)}</ul></div>

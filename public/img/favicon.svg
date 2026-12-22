@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#0d5236"/><path d="M14 20h6l5 20h20l4-14H23" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="28" cy="48" r="3.5" fill="#ff8a1f"/><circle cx="43" cy="48" r="3.5" fill="#ff8a1f"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SunuMarket"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#19a80c"/><stop offset="1" stop-color="#0a6b05"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M262 126h92a14 14 0 0 1 14 14l-8 110H256l-8-110a14 14 0 0 1 14-14z" fill="#ff2f9b"/>
+<path d="M284 136c0-44 44-44 44 0" fill="none" stroke="#fff" stroke-width="11"/>
+<path d="M96 168h56l40 162h188" fill="none" stroke="#fff" stroke-width="26"/>
+<path d="M168 206h246l-26 92H190z" fill="#fff" stroke="#fff" stroke-width="10"/>
+<path d="M238 214v78M290 214v78M342 214v78M178 252h226" stroke="#0e8006" stroke-width="9" fill="none"/>
+<path d="M46 214h46M30 252h60M46 290h46" stroke="#fff" stroke-width="14" opacity=".85" fill="none"/></g>
+<circle cx="224" cy="378" r="25" fill="#fff"/><circle cx="360" cy="378" r="25" fill="#fff"/></svg>

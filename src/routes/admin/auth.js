@@ -36,12 +36,12 @@ function loginPage(ctx, { error, email = '', twofa = false } = {}, status = 200)
 <html lang="fr"><head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
   <title>Connexion — Administration ${s.site_name}</title>
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="/css/base.css?v=${config.assetVersion}"><link rel="stylesheet" href="/css/admin.css?v=${config.assetVersion}">
 </head><body class="login">
   <main class="login__card">
-    <div class="login__brand"><img class="brand__logo" src="${s.logo || '/img/logo.svg'}" alt="" width="52" height="52"><div><strong>${s.site_name}</strong><small>Espace d’administration</small></div></div>
+    <div class="login__brand"><img class="brand__logo" src="${s.logo || '/img/favicon.svg'}" alt="" width="52" height="52"><div><strong>${s.site_name}</strong><small>Espace d’administration</small></div></div>
     <h1>${twofa ? 'Vérification' : 'Connexion'}</h1>
     ${error ? html`<div class="alert alert--error" role="alert"><span>${error}</span></div>` : ''}
     ${twofa ? html`<form method="post" action="/admin/connexion/2fa" data-loading autocomplete="off">

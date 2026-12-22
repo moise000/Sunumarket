@@ -53,7 +53,7 @@ export function adminLayout(ctx, { title, active = '', body, actions = '', statu
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="robots" content="noindex, nofollow">
   <title>${title} — Administration ${s.site_name}</title>
-  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
   <link rel="stylesheet" href="/css/base.css?v=${config.assetVersion}">
@@ -63,7 +63,7 @@ export function adminLayout(ctx, { title, active = '', body, actions = '', statu
   <a class="skip-link" href="#main">Aller au contenu</a>
   <div class="adm__shell">
     <aside class="sb" id="sidebar" aria-label="Menu d’administration">
-      <a class="sb__brand" href="/admin"><img class="brand__logo" src="${s.logo || '/img/logo.svg'}" alt="" width="44" height="44"><span><strong>${s.site_name}</strong><small>Administration</small></span></a>
+      <a class="sb__brand" href="/admin"><img class="brand__logo" src="${s.logo || '/img/favicon.svg'}" alt="" width="44" height="44"><span><strong>${s.site_name}</strong><small>Administration</small></span></a>
       <nav>${nav}</nav>
       <div class="sb__foot"><a href="/" target="_blank" rel="noopener">${ico('fa-arrow-up-right-from-square')} Voir le site</a></div>
     </aside>
