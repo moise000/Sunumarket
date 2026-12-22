@@ -538,3 +538,16 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .tag--promo, .pcard__tags .tag--promo { background: linear-gradient(180deg, #d4620a, #b84b00); color: #fff; }
 .cart-link__count { background: #c25400; }
 .pcard .price__old, .price__old { color: #5f6f67; }
+
+/* Panier : quantité + total dans un bloc souple (le total passe à la ligne, aligné à droite, s'il manque de place) */
+.cart__buy { grid-area: qty; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; min-width: 0; }
+.cart__buy .cart__qty, .cart__buy .cart__total { grid-area: auto; }
+.cart__buy .cart__total { margin-left: auto; text-align: right; white-space: nowrap; font-weight: 800; }
+@media (max-width: 720px) {
+  .cart__line { grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: "pic info" "buy buy"; }
+  .cart__buy { grid-area: buy; }
+  .cart__buy .cart__total { font-size: 1.1rem; }
+}
+@media (max-width: 380px) { .cart__buy .cart__total { font-size: 1.02rem; } }
+/* le bouton WhatsApp flottant ne doit pas masquer la croix de suppression */
+@media (max-width: 720px) { .cart__rm { z-index: 2; } }

@@ -87,6 +87,7 @@ export function crud(R) {
     const from = R.from || R.table;
     const total = db.value(`SELECT COUNT(*) FROM ${from} ${w}`, ...args);
     const rows = db.all(`SELECT ${R.select || `${R.table}.*`} FROM ${from} ${w} ORDER BY ${R.order || `${R.table}.id DESC`} LIMIT ? OFFSET ?`, ...args, PER_PAGE, (page - 1) * PER_PAGE);
+    if (ctx.query.format === 'suggest') return ctx.json({ total, items: rows.slice(0, 8).map((r) => { const sub = R.columns.slice(1, 3).map((c) => c.get(r)).filter((v) => typeof v === 'string' || typeof v === 'number').join(' · '); return { title: String(titleOf(r)), sub, href: `${base}/${r.id}` }; }) });
     const pages = Math.max(1, Math.ceil(total / PER_PAGE));
     const filtersQs = Object.fromEntries((R.filters || []).map((f) => [f.name, ctx.query[f.name] || '']));
     const body = html`

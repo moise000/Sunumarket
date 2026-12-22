@@ -193,3 +193,10 @@ body.login { min-height: 100vh; display: grid; place-items: center; padding: 20p
 .secretbox { padding: 12px 16px; background: var(--brand-50); border: 2px dashed var(--brand-700); border-radius: 12px; font-size: 1.15rem; letter-spacing: .08em; overflow-wrap: anywhere; } .steps-help { padding-left: 20px; display: grid; gap: 10px; }
 form.inline { display: inline; margin-left: 8px; } .nowrap { white-space: nowrap; }
 .exportbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; }
+
+/* Suggestions de recherche */
+.adm-suggest { position: absolute; z-index: 40; top: calc(100% - 8px); left: 0; width: min(520px, 100%); max-height: 70vh; overflow: auto; margin: 0; padding: 6px; list-style: none; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -12px rgba(15,40,28,.35); }
+.adm-suggest[hidden] { display: none; }
+.adm-suggest a { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--ink); min-height: 44px; justify-content: center; }
+.adm-suggest a:hover, .adm-suggest a.is-active { background: #eaf5ef; } .adm-suggest strong { font-weight: 700; overflow-wrap: anywhere; } .adm-suggest small { color: var(--ink-soft); }
+.adm-suggest__empty { padding: 14px 12px; color: var(--ink-soft); } .adm-suggest__more button { width: 100%; padding: 11px; border: 0; background: transparent; font: inherit; font-weight: 700; color: var(--brand-700, #0f6b3f); cursor: pointer; border-radius: 10px; min-height: 44px; } .adm-suggest__more button:hover { background: #eaf5ef; }

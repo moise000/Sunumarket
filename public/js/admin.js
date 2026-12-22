@@ -152,17 +152,47 @@
   }, true);
 })();
 
-/* Recherche instantanée : la liste se filtre pendant la frappe (le bouton « Filtrer » reste disponible). */
+/* Recherche instantanée : les résultats qui conviennent s'affichent sous le champ pendant la frappe (comme sur l'accueil). */
 (() => {
-  const KEY = 'adm-search-focus';
   document.querySelectorAll('form[role=search] input[type=search]').forEach((input) => {
-    let t;
-    input.addEventListener('input', () => {
-      clearTimeout(t);
-      t = setTimeout(() => { try { sessionStorage.setItem(KEY, input.id); } catch (e) {} input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit(); }, 500);
+    const form = input.form; if (!form || !window.fetch) return;
+    const box = document.createElement('ul'); box.className = 'adm-suggest'; box.id = 'sg-' + Math.random().toString(36).slice(2, 7); box.setAttribute('role', 'listbox'); box.hidden = true;
+    form.style.position = 'relative'; form.appendChild(box);
+    input.setAttribute('autocomplete', 'off'); input.setAttribute('aria-controls', box.id); input.setAttribute('aria-expanded', 'false');
+    let timer, ctrl, active = -1, links = [];
+    const close = () => { box.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); };
+    const mark = (i) => { links.forEach((l, k) => l.classList.toggle('is-active', k === i)); active = i; if (links[i]) links[i].scrollIntoView({ block: 'nearest' }); };
+    const render = (data) => {
+      box.textContent = '';
+      if (!data.items.length) { const li = document.createElement('li'); li.className = 'adm-suggest__empty'; li.textContent = 'Aucun résultat'; box.appendChild(li); links = []; }
+      else {
+        data.items.forEach((it) => {
+          const li = document.createElement('li'); const a = document.createElement('a'); a.href = it.href; a.setAttribute('role', 'option');
+          const t = document.createElement('strong'); t.textContent = it.title; a.appendChild(t);
+          if (it.sub) { const sm = document.createElement('small'); sm.textContent = it.sub; a.appendChild(sm); }
+          li.appendChild(a); box.appendChild(li);
+        });
+        links = [].slice.call(box.querySelectorAll('a'));
+        if (data.total > data.items.length) { const li = document.createElement('li'); li.className = 'adm-suggest__more'; const b = document.createElement('button'); b.type = 'submit'; b.textContent = 'Voir les ' + data.total + ' résultats'; li.appendChild(b); box.appendChild(li); }
+      }
+      active = -1; box.hidden = false; input.setAttribute('aria-expanded', 'true');
+    };
+    const run = () => {
+      const q = input.value.trim(); if (q.length < 1) { close(); return; }
+      if (ctrl) ctrl.abort(); ctrl = window.AbortController ? new AbortController() : null;
+      const params = new URLSearchParams(new FormData(form)); params.set('format', 'suggest'); params.delete('page');
+      fetch(form.getAttribute('action') + '?' + params.toString(), { headers: { accept: 'application/json' }, credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
+        .then((r) => (r.ok ? r.json() : Promise.reject())).then((d) => { if (input.value.trim() === q) render(d); }).catch(() => {});
+    };
+    input.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(run, 180); });
+    input.addEventListener('focus', () => { if (input.value.trim() && !box.childNodes.length) run(); else if (box.childNodes.length) box.hidden = false; });
+    input.addEventListener('keydown', (e) => {
+      if (box.hidden || !links.length) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); mark((active + 1) % links.length); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); mark((active - 1 + links.length) % links.length); }
+      else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); window.location.href = links[active].href; }
+      else if (e.key === 'Escape') close();
     });
-    try {
-      if (sessionStorage.getItem(KEY) === input.id) { sessionStorage.removeItem(KEY); input.focus(); const n = input.value.length; input.setSelectionRange(n, n); }
-    } catch (e) {}
+    document.addEventListener('click', (e) => { if (!form.contains(e.target)) close(); });
   });
 })();

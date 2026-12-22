@@ -25,6 +25,7 @@ export function ordersList(ctx) {
   const w = where.length ? 'WHERE ' + where.join(' AND ') : '';
   const total = db.value(`SELECT COUNT(*) FROM orders ${w}`, ...args);
   const rows = db.all(`SELECT * FROM orders ${w} ORDER BY id DESC LIMIT ? OFFSET ?`, ...args, PER, (page - 1) * PER);
+  if (ctx.query.format === 'suggest') return ctx.json({ total, items: rows.slice(0, 8).map((o) => ({ title: `${o.code} — ${o.customer_name}`, sub: `${o.phone} · ${fcfa(o.total)} · ${ORDER_STATUS[o.status] || o.status}`, href: `/admin/commandes/${o.id}` })) });
   const counts = Object.fromEntries(db.all('SELECT status, COUNT(*) AS n FROM orders GROUP BY status').map((r) => [r.status, r.n]));
   const nPay = db.value(`SELECT COUNT(*) FROM orders WHERE ${toValidate}`);
   const exportQs = new URLSearchParams({ ...(st ? { statut: st } : {}), ...(q ? { q } : {}) }).toString();
@@ -269,6 +270,7 @@ export function customersList(ctx) {
   const w = cs ? `WHERE ${cs.sql}` : ''; const a = cs ? cs.args : [];
   const total = db.value(`SELECT COUNT(DISTINCT phone) FROM orders ${w}`, ...a);
   const rows = db.all(`SELECT phone, MAX(customer_name) AS name, MAX(zone_name) AS zone, COUNT(*) AS n, SUM(CASE WHEN status <> 'cancelled' THEN total ELSE 0 END) AS spent, MAX(created_at) AS last FROM orders ${w} GROUP BY phone ORDER BY last DESC LIMIT ? OFFSET ?`, ...a, PER, (page - 1) * PER);
+  if (ctx.query.format === 'suggest') return ctx.json({ total, items: rows.slice(0, 8).map((r) => ({ title: r.name, sub: `${r.phone} · ${r.n} commande${r.n > 1 ? 's' : ''} · ${fcfa(r.spent)}`, href: `/admin/commandes?q=${encodeURIComponent(r.phone)}` })) });
   const body = html`<div class="panel">
     <form class="toolbar" method="get" action="/admin/clients" role="search"><label class="sr-only" for="c-q">Rechercher</label><input class="input" id="c-q" type="search" name="q" value="${q}" placeholder="Nom ou téléphone…" maxlength="60"><button class="btn btn--ghost btn--sm" type="submit">${ico('fa-filter')} Rechercher</button><span class="toolbar__count muted">${total} client${total > 1 ? 's' : ''}</span></form>
     ${rows.length ? html`<div class="table-wrap"><table class="table table--cards"><thead><tr><th scope="col">Client</th><th scope="col">Téléphone</th><th scope="col">Zone</th><th scope="col">Commandes</th><th scope="col">Total dépensé</th><th scope="col">Dernière</th></tr></thead><tbody>
@@ -287,6 +289,7 @@ export function stockPage(ctx) {
   const w = 'WHERE ' + where.join(' AND ');
   const total = db.value(`SELECT COUNT(*) FROM products ${w}`, ...args);
   const rows = db.all(`SELECT id, name, unit_label, stock, low_stock FROM products ${w} ORDER BY stock, name LIMIT 30 OFFSET ?`, ...args, (page - 1) * 30);
+  if (ctx.query.format === 'suggest') return ctx.json({ total, items: rows.slice(0, 8).map((p) => ({ title: p.name, sub: `${p.unit_label || ''} · stock : ${p.stock}`, href: `/admin/produits/${p.id}` })) });
   const moves = db.all('SELECT m.*, p.name FROM stock_movements m JOIN products p ON p.id = m.product_id ORDER BY m.id DESC LIMIT 8');
   const body = html`<div class="panel">
     <form class="toolbar" method="get" action="/admin/stock" role="search"><label class="sr-only" for="s-q">Rechercher</label><input class="input" id="s-q" type="search" name="q" value="${q}" placeholder="Produit ou référence…" maxlength="60">

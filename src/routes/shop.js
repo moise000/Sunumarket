@@ -191,8 +191,8 @@ export function cartPage(ctx) {
           <a class="cart__pic" href="/produit/${l.p.slug}">${pic(l.p.image, l.p.name, { w: 96, emoji: l.p.category_emoji || '🛒' })}</a>
           <div class="cart__info"><a class="cart__name" href="/produit/${l.p.slug}">${l.p.name}</a><span class="muted">${l.p.unit_label}</span>
             <span class="cart__unit"><b>${fcfa(l.unit)}</b>${l.old ? html` <s class="price__old">${fcfa(l.old)}</s>` : ''} <small class="muted">l’unité</small></span>${l.ok ? '' : html`<span class="stock stock--out">${l.available > 0 ? `Seulement ${l.available} disponible(s)` : 'Rupture de stock'}</span>`}</div>
-          <div class="cart__qty">${stepper(`q_${l.p.id}`, l.qty, { min: 0, max: 99, id: `c${l.p.id}`, label: `Quantité de ${l.p.name}` })}</div>
-          <strong class="cart__total">${fcfa(l.total)}</strong>
+          <div class="cart__buy"><div class="cart__qty">${stepper(`q_${l.p.id}`, l.qty, { min: 0, max: 99, id: `c${l.p.id}`, label: `Quantité de ${l.p.name}` })}</div>
+          <strong class="cart__total">${fcfa(l.total)}</strong></div>
           <button class="cart__rm" type="button" data-remove aria-label="Retirer ${l.p.name} du panier">${ico('fa-xmark')}</button>
         </li>`)}</ul>
         <p class="cart__actions"><button class="btn btn--ghost btn--sm" type="submit" data-cart-update><span class="btn__label">Mettre à jour les quantités</span><span class="btn__spinner" aria-hidden="true"></span></button> <small class="muted">Mettez 0 pour retirer un article.</small></p>

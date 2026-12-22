@@ -89,3 +89,13 @@ test('XSS : les champs saisis par les clients sont échappés partout (admin, su
   for (const [i, p] of pages.entries()) { assert.equal(p.status, 200); assert.ok(!p.text.includes('<img src=x onerror'), 'balise non échappée dans la page n°' + i); }
   assert.ok(pages[2].text.includes('&lt;img'), 'échappé dans le détail');
 });
+
+test('recherche admin : suggestions JSON (format=suggest) pour chaque liste', async () => {
+  for (const [path, q] of [['/admin/produits', 'riz'], ['/admin/commandes', 'sm'], ['/admin/clients', '7'], ['/admin/stock', 'riz'], ['/admin/categories', 'riz']]) {
+    const r = await c.get(`${path}?q=${q}&format=suggest`);
+    assert.equal(r.status, 200, path);
+    const d = JSON.parse(r.text); assert.ok(Array.isArray(d.items) && d.items.length <= 8, path);
+    for (const it of d.items) { assert.ok(it.title && it.href.startsWith('/admin/'), path); }
+  }
+  const anon = await client(app.base).get('/admin/produits?q=riz&format=suggest'); assert.ok([302, 303, 401, 403].includes(anon.status));
+});
