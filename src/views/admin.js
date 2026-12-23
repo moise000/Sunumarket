@@ -73,6 +73,7 @@ export function adminLayout(ctx, { title, active = '', body, actions = '', statu
         <button class="top__burger" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
         <h1 class="top__title">${title}</h1>
         <div class="top__right">
+          <button type="button" class="top__bell top__snd" id="snd" aria-pressed="false" aria-label="Son des alertes : désactivé" title="Son des alertes">${ico('fa-volume-high')}</button>
           <a class="top__bell" href="/admin/notifications" aria-label="Notifications${unread ? ` (${unread} non lues)` : ''}">${ico('fa-bell')}${unread ? html`<b>${unread > 99 ? '99+' : unread}</b>` : ''}</a>
           <details class="top__user"><summary><span class="avatar" aria-hidden="true">${(ctx.admin.name || ctx.admin.email)[0].toUpperCase()}</span><span class="top__name">${ctx.admin.name}</span></summary>
             <div class="top__menu"><p>${ctx.admin.email}<br><small>${ctx.admin.role === 'admin' ? 'Administrateur' : 'Éditeur'}</small></p>

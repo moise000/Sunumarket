@@ -55,6 +55,12 @@ export function registerAdmin(router) {
   router.post('/admin/messages/:id/traite', g, wrap(O.messageDone));
   router.post('/admin/messages/:id/supprimer', g, wrap(O.messageDelete));
   router.get('/admin/notifications', g, wrap(notificationsPage));
+  router.get('/admin/etat', g, wrap((ctx) => {
+    const since = Math.max(0, Number(ctx.query.since) || 0);
+    const last = db.value('SELECT COALESCE(MAX(id), 0) FROM notifications');
+    const items = since ? db.all('SELECT id, type, title, body, link FROM notifications WHERE id > ? ORDER BY id LIMIT 10', since) : [];
+    ctx.json({ last, unread: db.value('SELECT COUNT(*) FROM notifications WHERE is_read = 0'), items });
+  }));
 
   // Réservé aux administrateurs
   router.get('/admin/parametres', ...adminOnly, wrap(settingsPage));

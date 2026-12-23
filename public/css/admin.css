@@ -200,3 +200,10 @@ form.inline { display: inline; margin-left: 8px; } .nowrap { white-space: nowrap
 .adm-suggest a { display: flex; flex-direction: column; gap: 1px; padding: 10px 12px; border-radius: 10px; text-decoration: none; color: var(--ink); min-height: 44px; justify-content: center; }
 .adm-suggest a:hover, .adm-suggest a.is-active { background: #ebf5ea; } .adm-suggest strong { font-weight: 700; overflow-wrap: anywhere; } .adm-suggest small { color: var(--ink-soft); }
 .adm-suggest__empty { padding: 14px 12px; color: var(--ink-soft); } .adm-suggest__more button { width: 100%; padding: 11px; border: 0; background: transparent; font: inherit; font-weight: 700; color: var(--brand-700, #176d0d); cursor: pointer; border-radius: 10px; min-height: 44px; } .adm-suggest__more button:hover { background: #ebf5ea; }
+
+.top__snd { border: 0; background: transparent; cursor: pointer; } .top__snd.is-on { background: var(--brand-50); color: var(--brand-800); } .top__snd:not(.is-on) { opacity: .55; }
+#live-toasts { position: fixed; z-index: 90; right: 14px; bottom: 14px; display: grid; gap: 10px; width: min(360px, calc(100vw - 28px)); }
+.live-toast { display: grid; gap: 2px; padding: 14px 16px; border-radius: 14px; background: #fff; color: var(--ink); text-decoration: none; border-left: 5px solid #e6007e; box-shadow: 0 14px 34px rgba(11,60,6,.28); animation: toast-in .25s ease-out; }
+.live-toast span { color: var(--ink-soft); font-size: .9rem; }
+@keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .live-toast { animation: none; } }

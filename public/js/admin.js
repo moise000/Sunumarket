@@ -196,3 +196,37 @@
     document.addEventListener('click', (e) => { if (!form.contains(e.target)) close(); });
   });
 })();
+// Alertes en direct : nouvelle commande, paiement signalé ou message client → pastille, titre de l'onglet, bannière et son
+(() => {
+  const bell = document.querySelector('.top__bell:not(.top__snd)'); if (!bell || !window.fetch) return;
+  const snd = document.getElementById('snd'); const baseTitle = document.title;
+  let since = -1, soundOn = false, ctx = null, flashT = null;
+  try { soundOn = localStorage.getItem('adm-sound') === '1'; } catch { /* stockage indisponible */ }
+  const paint = () => { if (!snd) return; snd.setAttribute('aria-pressed', soundOn); snd.setAttribute('aria-label', 'Son des alertes : ' + (soundOn ? 'activé' : 'désactivé')); snd.classList.toggle('is-on', soundOn); };
+  const beep = () => {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+      [0, 0.22, 0.44].forEach((d, i) => { const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = i === 2 ? 1175 : 880; g.gain.setValueAtTime(0.0001, ctx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + d + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + d + 0.2); o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime + d); o.stop(ctx.currentTime + d + 0.22); });
+    } catch { /* son impossible : l'alerte visuelle suffit */ }
+  };
+  if (snd) snd.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem('adm-sound', soundOn ? '1' : '0'); } catch { /* ignoré */ } paint(); if (soundOn) beep(); });
+  paint();
+  const badge = (n) => { let b = bell.querySelector('b'); if (!n) { if (b) b.remove(); return; } if (!b) { b = document.createElement('b'); bell.appendChild(b); } b.textContent = n > 99 ? '99+' : String(n); };
+  const toast = (it) => {
+    let box = document.getElementById('live-toasts'); if (!box) { box = document.createElement('div'); box.id = 'live-toasts'; box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite'); document.body.appendChild(box); }
+    const a = document.createElement('a'); a.className = 'live-toast'; a.href = it.link || '/admin/notifications';
+    const t = document.createElement('strong'); t.textContent = it.title; const s = document.createElement('span'); s.textContent = it.body || '';
+    a.appendChild(t); a.appendChild(s); box.appendChild(a); setTimeout(() => a.remove(), 20000);
+  };
+  const flash = (n) => { clearInterval(flashT); let on = true; flashT = setInterval(() => { document.title = on ? '🛒 (' + n + ') Nouvelle alerte' : baseTitle; on = !on; }, 1200); window.addEventListener('focus', () => { clearInterval(flashT); document.title = baseTitle; }, { once: true }); };
+  const tick = () => {
+    fetch('/admin/etat?since=' + Math.max(since, 0), { credentials: 'same-origin', headers: { accept: 'application/json' } })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => {
+        if (!d) return; badge(d.unread);
+        if (since >= 0 && d.items.length) { d.items.forEach(toast); beep(); if (document.hidden) flash(d.items.length); }
+        since = d.last;
+      }).catch(() => {});
+  };
+  tick(); setInterval(tick, 15000);
+})();

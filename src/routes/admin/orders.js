@@ -104,7 +104,7 @@ export function orderDetail(ctx) {
   const wa = waLink(o.phone);
   const waText = messageFor(o, o.status);
   const waMsg = wa && waText ? `${wa}?text=${encodeURIComponent(waText)}` : wa;
-  const outbox = db.all('SELECT * FROM wa_outbox WHERE order_id = ? ORDER BY id DESC LIMIT 20', o.id);
+  const outbox = db.all("SELECT * FROM wa_outbox WHERE order_id = ? AND kind <> 'staff_new' ORDER BY id DESC LIMIT 20", o.id);
   const WAST = { sent: ['Envoyé', 'success'], pending: ['En cours d’envoi', 'accent'], failed: ['Échec', 'danger'], manual: ['À envoyer', 'accent'] };
   const mobile = o.payment_method !== 'cod';
   const next = NEXT[o.status];

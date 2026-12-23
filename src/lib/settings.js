@@ -10,6 +10,7 @@ export const SETTING_DEFS = [
   { key: 'whatsapp', group: 'Contact', label: 'WhatsApp (format international, sans « + », ex. 221770000000)', type: 'text', def: '221779186043' },
   { key: 'email', group: 'Contact', label: 'E-mail', type: 'email', def: '' },
   { key: 'address', group: 'Contact', label: 'Adresse', type: 'textarea', def: 'HLM 3, côté boulangerie Baye Gaindé, derrière l’ancien Auchan, Villa n° 818' },
+  { key: 'alert_phones', group: 'Contact', label: 'Alertes WhatsApp de nouvelle commande : numéros qui les reçoivent (un par ligne)', type: 'textarea', def: '77 918 60 43' },
   { key: 'hours', group: 'Contact', label: 'Horaires (ouverture et livraison)', type: 'text', def: 'Tous les jours, de 8 h à 23 h' },
   { key: 'facebook', group: 'Réseaux sociaux', label: 'Facebook (URL)', type: 'url', def: '' },
   { key: 'instagram', group: 'Réseaux sociaux', label: 'Instagram (URL)', type: 'url', def: '' },
@@ -55,9 +56,10 @@ export function saveSettings(values) {
 }
 
 /** Numéros de contact saisis (un par ligne, ou séparés par « / », « , », « ; »). */
-export function phoneList(s = getSettings()) {
+export function phoneList(s = getSettings()) { return parsePhones(s.phone); }
+export function parsePhones(raw) {
   const out = [];
-  for (const part of String(s.phone || '').split(/[\n,;/]+/)) {
+  for (const part of String(raw || '').split(/[\n,;/]+/)) {
     let d = part.replace(/\D/g, '');
     if (d.startsWith('221') && d.length === 12) d = d.slice(3);
     if (d.length === 9 && !out.some((o) => o.tel === d)) out.push({ tel: d, href: `tel:+221${d}`, show: d.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4') });

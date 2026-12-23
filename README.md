@@ -69,3 +69,8 @@ Au premier démarrage : base créée, compte administrateur créé (ADMIN_EMAIL 
 4. Les sauvegardes sont écrites à côté de la base (`/var/data/backups`). Téléchargez-en une régulièrement depuis Admin → Système.
 5. Offre gratuite de Render : pas de disque persistant, donc les commandes seraient perdues à chaque redémarrage — prenez au minimum l'offre « Starter » avec disque.
 6. Au premier lancement, le tableau de bord de l'admin affiche la liste « Pour ouvrir la boutique » (produits, zones de livraison, paiement, contact, 2FA…).
+
+## Alertes de nouvelle commande
+
+- **Dans l'admin (toujours actif, gratuit)** : toutes les 15 s, le tableau de bord vérifie les nouveautés. Une bannière s'affiche, la pastille de la cloche se met à jour, le titre de l'onglet clignote si la page est en arrière-plan et, si le bouton haut-parleur est activé, un son retentit. Laisser l'admin ouvert sur le téléphone ou l'ordinateur de la boutique.
+- **WhatsApp à l'équipe (avec l'envoi automatique Meta)** : chaque nouvelle commande envoie un message aux numéros listés dans Paramètres → Contact → « Alertes WhatsApp ». Nécessite `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_ID` et `WHATSAPP_AUTO` (voir plus haut) ; le modèle de message (`WHATSAPP_TEMPLATE`) doit avoir une seule variable `{{1}}`.

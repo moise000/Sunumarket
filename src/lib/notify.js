@@ -2,7 +2,7 @@
 // sinon les messages sont préparés (statut « manual ») et l'admin les envoie d'un clic (lien wa.me pré-rempli).
 import { db } from '../db.js';
 import { config } from '../config.js';
-import { getSettings } from './settings.js';
+import { getSettings, parsePhones } from './settings.js';
 
 const fcfa = (n) => `${Math.round(Number(n) || 0).toLocaleString('fr-FR').replace(/\u202f|\u00a0/g, ' ')} FCFA`;
 const cfg = () => ({ token: process.env.WHATSAPP_TOKEN || '', phoneId: process.env.WHATSAPP_PHONE_ID || '', template: process.env.WHATSAPP_TEMPLATE || '', lang: process.env.WHATSAPP_TEMPLATE_LANG || 'fr', auto: (process.env.WHATSAPP_AUTO ?? 'true') !== 'false' });
@@ -53,3 +53,16 @@ export async function processOutbox(send = sendOne) {
   return n;
 }
 export function startOutbox() { const t = setInterval(() => processOutbox().catch(() => {}), 15_000); t.unref(); return t; }
+
+const PAY = { cod: 'à la livraison', wave: 'Wave', orange_money: 'Orange Money' };
+/** Alerte WhatsApp à l'équipe à chaque nouvelle commande (uniquement avec l'envoi automatique : sinon l'alerte sonore de l'admin s'en charge). */
+export function queueStaffAlert(orderId) {
+  try {
+    if (!whatsappEnabled()) return;
+    const o = db.get('SELECT * FROM orders WHERE id = ?', orderId); if (!o) return;
+    const body = `🛒 Nouvelle commande ${o.code} — ${o.customer_name} (${o.phone}) — ${o.zone_name || 'zone ?'} — ${fcfa(o.total)} — paiement ${PAY[o.payment_method] || o.payment_method} — à traiter : ${config.appUrl}/admin/commandes/${o.id}`;
+    for (const p of parsePhones(getSettings().alert_phones)) {
+      db.run('INSERT INTO wa_outbox (order_id, kind, phone, body, status) VALUES (?,?,?,?,?)', orderId, 'staff_new', waNumber(p.tel), body, 'pending');
+    }
+  } catch (e) { console.error('[whatsapp] alerte équipe :', e.message); }
+}

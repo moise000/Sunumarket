@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { db } from '../db.js';
 import { todayISO } from './html.js';
 import { setting } from './settings.js';
-import { queueMessage } from './notify.js';
+import { queueMessage, queueStaffAlert } from './notify.js';
 
 export class ShopError extends Error {}
 
@@ -103,7 +103,7 @@ function moveStock(productId, delta, reason, orderId) {
  */
 export function createOrder(args) {
   const code = createOrderTx(args);
-  const o = db.get('SELECT id FROM orders WHERE code = ?', code); if (o) queueMessage(o.id, 'new');
+  const o = db.get('SELECT id FROM orders WHERE code = ?', code); if (o) { queueMessage(o.id, 'new'); queueStaffAlert(o.id); }
   return code;
 }
 function createOrderTx({ cart, customer, zoneId, payment, couponCode, paymentRef = '' }) {
