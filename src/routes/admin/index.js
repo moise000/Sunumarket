@@ -3,6 +3,7 @@ import { RESOURCES } from './resources.js';
 import { requireAdmin, requireRole, loginForm, loginSubmit, logout, accountPage, accountSave, usersPage, usersCreate, usersToggle, twoFactorLoginSubmit } from './auth.js';
 import * as SEC from './security.js';
 import * as SYS from './system.js';
+import * as PH from './photos.js';
 import { dashboard, statsPage } from './dashboard.js';
 import * as O from './orders.js';
 import { settingsPage, settingsSave, purgeDemo } from './settings.js';
@@ -72,4 +73,7 @@ export function registerAdmin(router) {
   router.get('/admin/import-produits', ...adminOnly, wrap((ctx) => SYS.importPage(ctx)));
   router.get('/admin/import-produits/modele.csv', ...adminOnly, wrap(SYS.importTemplate));
   router.post('/admin/import-produits', ...adminOnly, wrap(SYS.importSubmit));
+  router.get('/admin/photos-lot', ...adminOnly, wrap((ctx) => PH.photosPage(ctx)));
+  router.get('/admin/photos-lot/liste.csv', ...adminOnly, wrap(PH.photosList));
+  router.post('/admin/photos-lot/envoyer', ...adminOnly, wrap(PH.photosUpload));
 }

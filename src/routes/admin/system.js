@@ -112,7 +112,7 @@ export function importPage(ctx, result) {
   <div class="panel adm-form"><h2>Importer un catalogue (CSV)</h2>
     <ol class="steps-help"><li><a href="/admin/import-produits/modele.csv">Téléchargez le modèle</a> et ouvrez-le dans Excel ou Google Sheets.</li>
       <li>Remplissez une ligne par produit (colonnes <strong>nom</strong> et <strong>prix</strong> obligatoires). Un produit déjà présent (même référence, sinon même nom) est mis à jour.</li>
-      <li>Enregistrez en <strong>CSV</strong> (UTF-8, séparateur « ; » ou « , ») puis envoyez-le ici. Ajoutez ensuite les photos depuis la fiche de chaque produit.</li></ol>
+      <li>Enregistrez en <strong>CSV</strong> (UTF-8, séparateur « ; » ou « , ») puis envoyez-le ici. <strong>Donnez une référence unique à chaque produit</strong> (ex. RIZ-001) : elle sert ensuite à nommer les photos. Pas de photos pour l’instant ? Ce n’est pas grave : le produit s’affiche avec l’emoji de son rayon, puis vous ajoutez les photos <a href=\"/admin/photos-lot\">en lot</a>.</li></ol>
     <form method="post" action="/admin/import-produits" enctype="multipart/form-data" data-loading>${csrf(ctx)}
       <div class="field"><label class="field__label" for="imp">Fichier CSV (2 Mo maximum, 2 000 lignes)</label><input class="input" id="imp" type="file" name="file" accept=".csv,text/csv" required></div>
       <button class="btn btn--primary" type="submit"><span class="btn__label">${ico('fa-upload')} Importer</span><span class="btn__spinner" aria-hidden="true"></span></button></form></div>`;
@@ -120,10 +120,12 @@ export function importPage(ctx, result) {
 }
 
 export function importTemplate(ctx) {
+  const cats = db.all('SELECT name FROM categories ORDER BY sort_order, name LIMIT 12').map((c) => c.name);
+  const names = cats.length ? cats : ['Riz, céréales et pâtes', 'Huiles, sucre et épicerie'];
+  const ex = [['Riz brisé parfumé 5 kg', 1500, '', 'Sac 5 kg', 'Thaï Gold', 'RIZ-001', 40, 'Riz brisé parfumé de qualité supérieure.'], ['Huile végétale 5 L', 2990, 2690, 'Bouteille 5 L', '', 'HUI-001', 25, ''], ['Sucre en poudre 1 kg', 750, '', 'Paquet 1 kg', '', 'SUC-001', 60, '']];
   sendCsv(ctx, 'modele-catalogue.csv', [
     ['nom', 'categorie', 'prix', 'prix_promo', 'unite', 'marque', 'reference', 'stock', 'description', 'publie'],
-    ['Riz brisé parfumé', 'Riz, céréales et pâtes', 1500, '', 'Sac 5 kg', 'Thaï Gold', 'RIZ-001', 40, 'Riz brisé parfumé de qualité supérieure.', 'oui'],
-    ['Huile végétale', 'Huiles, sucre et épicerie', 2990, 2690, 'Bouteille 5 L', '', 'HUI-001', 25, '', 'oui']]);
+    ...names.map((c, i) => { const e = ex[i % ex.length]; return [`Produit exemple ${i + 1}`, c, e[1], e[2], e[3], e[4], `${String(c).slice(0, 3).toUpperCase().replace(/[^A-Z]/g, 'X')}-${String(i + 1).padStart(3, '0')}`, e[6], e[7], 'oui']; })]);
 }
 
 export function importSubmit(ctx) {

@@ -22,6 +22,7 @@ const NAV = [
     { key: 'categories', label: 'Catégories', href: '/admin/categories', icon: 'fa-tags' },
     { key: 'stock', label: 'Stock', href: '/admin/stock', icon: 'fa-warehouse', badge: "SELECT COUNT(*) FROM products WHERE kind = 'product' AND published = 1 AND stock <= low_stock" },
     { key: 'import', label: 'Import CSV', href: '/admin/import-produits', icon: 'fa-upload', role: 'admin' },
+    { key: 'photos', label: 'Photos en lot', href: '/admin/photos-lot', icon: 'fa-images', role: 'admin' },
     { key: 'coupons', label: 'Codes promo', href: '/admin/promotions', icon: 'fa-percent' },
   ] },
   { group: 'Pilotage', items: [

@@ -32,7 +32,7 @@
   });
 
   // Taille maximale des fichiers (contrôle de confort ; le serveur revérifie tout)
-  $$('input[type=file]').forEach((input) => input.addEventListener('change', () => {
+  $$('input[type=file]:not([data-bulk])').forEach((input) => input.addEventListener('change', () => {
     const doc = /pdf|docx|xlsx/.test(input.accept);
     const max = (doc ? 15 : 5) * 1024 * 1024;
     const wrap = input.closest('.field'); wrap?.querySelector('.js-size-error')?.remove();
@@ -133,7 +133,7 @@
   const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + ' Mo' : Math.max(1, Math.round(n / 1024)) + ' Ko');
   document.addEventListener('change', (e) => {
     const input = e.target;
-    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || !/webp/.test(input.accept) || !input.files?.length || !window.DataTransfer) return;
+    if (!(input instanceof HTMLInputElement) || input.type !== 'file' || input.hasAttribute('data-bulk') || !/webp/.test(input.accept) || !input.files?.length || !window.DataTransfer) return;
     const before = [...input.files];
     const job = Promise.all(before.map(shrink)).then((out) => {
       const dt = new DataTransfer(); out.forEach((f) => dt.items.add(f)); input.files = dt.files;
