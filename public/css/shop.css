@@ -316,7 +316,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 
 /* Pied de page */
 .ftr { background: linear-gradient(180deg, #082f04, #062703); margin-top: 64px; border-top: 4px solid var(--accent-500); }
-.ftr h2 { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: var(--accent-500); }
+.ftr h2 { text-transform: uppercase; letter-spacing: .12em; font-size: .78rem; color: #ff6fb5; }
 .ftr a { text-decoration: none; opacity: .9; } .ftr a:hover { opacity: 1; text-decoration: underline; }
 
 /* Mouvement : réveil doux, respect de prefers-reduced-motion */
