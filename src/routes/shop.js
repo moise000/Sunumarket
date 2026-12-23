@@ -37,7 +37,8 @@ export function home(ctx) {
       <p class="lead">Riz, huile, légumes frais, produits ménagers… Composez votre panier en quelques clics et recevez vos courses chez vous.</p>
       <p class="hero__cta"><a class="btn btn--accent btn--lg" href="/boutique">${ico('fa-cart-shopping')} Faire mes courses</a> <a class="btn btn--glass btn--lg" href="/livraison">Zones et tarifs</a></p>
       ${cats.length ? html`<ul class="hero__chips" aria-label="Accès rapide aux rayons">${cats.slice(0, 5).map((c) => html`<li><a href="/categorie/${c.slug}"><span aria-hidden="true">${c.emoji}</span> ${c.name}</a></li>`)}</ul>` : ''}</div>
-    <div class="hero__art" aria-hidden="true"><div class="hero__card hero__card--a">🍚<small>Épicerie</small></div><div class="hero__card hero__card--b">🥬<small>Frais</small></div><div class="hero__card hero__card--c">🥤<small>Boissons</small></div><div class="hero__card hero__card--d">🎁<small>Packs</small></div><div class="hero__ring"></div></div>
+    <figure class="hero__shop"><picture><source type="image/webp" srcset="/img/magasin-sm.webp 640w, /img/magasin.webp 960w" sizes="(max-width: 960px) 92vw, 480px"><img src="/img/magasin-sm.jpg" srcset="/img/magasin-sm.jpg 640w, /img/magasin.jpg 960w" sizes="(max-width: 960px) 92vw, 480px" width="640" height="281" alt="La boutique ${s.site_name} : façade verte et rose avec auvent vert" fetchpriority="high"></picture>
+      <figcaption><strong>Notre magasin</strong><span>Achetez malin, vivez mieux !</span></figcaption></figure>
   </div></section>
   <section class="trust"><div class="container"><ul>
     <li>${ico('fa-truck')}<span><strong>Livraison à domicile</strong>Frais affichés avant de payer</span></li>
@@ -52,6 +53,13 @@ export function home(ctx) {
   ${featured.length ? html`<section class="section ${packs.length ? 'section--tint' : ''}"><div class="container">${sectionHead('Les incontournables', { href: '/boutique' })}${rail(ctx, featured)}</div></section>` : ''}
   ${fresh.length ? html`<section class="section"><div class="container">${sectionHead('Nouveautés', { href: '/boutique?tri=nouveautes' })}${rail(ctx, fresh)}</div></section>` : ''}
   ${!cats.length && !fresh.length ? html`<section class="section"><div class="container"><p class="empty">Le catalogue sera bientôt disponible.</p></div></section>` : ''}
+  <section class="section shopx-sec"><div class="container shopx">
+    <figure class="shopx__pic"><picture><source type="image/webp" srcset="/img/magasin-sm.webp 640w, /img/magasin.webp 960w" sizes="(max-width: 860px) 92vw, 560px"><img src="/img/magasin-sm.jpg" srcset="/img/magasin-sm.jpg 640w, /img/magasin.jpg 960w" sizes="(max-width: 860px) 92vw, 560px" width="640" height="281" loading="lazy" decoding="async" alt="Devanture de la boutique ${s.site_name}"></picture></figure>
+    <div class="shopx__txt"><p class="shopx__tag">Achetez malin, vivez mieux !</p><h2>Votre supermarché de proximité au Sénégal</h2>
+      <p class="lead">Une vraie boutique, une équipe à votre écoute, et maintenant vos courses livrées chez vous. Passez commande en ligne ou venez nous voir au magasin.</p>
+      <ul class="shopx__pts"><li>${ico('fa-cart-shopping')}<span>Large choix<br>de produits</span></li><li>${ico('fa-shield')}<span>Qualité<br>garantie</span></li><li>${ico('fa-tags')}<span>Prix<br>abordables</span></li><li>${ico('fa-handshake')}<span>Service client<br>de qualité</span></li></ul>
+      <p class="shopx__cta"><a class="btn btn--accent" href="/boutique">${ico('fa-cart-shopping')} Commander en ligne</a>${phoneList(s)[0] ? html` <a class="btn btn--ghost" href="${phoneList(s)[0].href}">${ico('fa-phone')} ${phoneList(s)[0].show}</a>` : ''}</p></div>
+  </div></section>
   <section class="section section--dark"><div class="container steps">
     <div><h2>Comment ça marche ?</h2><p>Commander prend moins de trois minutes.</p></div>
     <ol><li><b>1</b><span><strong>Choisissez</strong> vos produits et ajoutez-les au panier.</span></li><li><b>2</b><span><strong>Indiquez</strong> votre adresse et votre zone de livraison.</span></li><li><b>3</b><span><strong>Recevez</strong> vos courses et payez comme vous préférez.</span></li></ol>
