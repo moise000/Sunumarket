@@ -50,6 +50,7 @@ export async function settingsSave(ctx) {
     if (d.type === 'email' && v && !isEmail(v)) errors[d.key] = 'Adresse e-mail invalide.';
     if (d.type === 'url' && v && !isHttpUrl(v)) errors[d.key] = 'Adresse web invalide (http:// ou https://).';
     if (d.key === 'whatsapp' && v && !/^\d{8,15}$/.test(v.replace(/[\s+.-]/g, ''))) errors[d.key] = 'Numéro invalide (chiffres, format international).';
+    if (d.key === 'phone' && v && v.split(/[\n,;/]+/).some((x) => x.trim() && !/^(\+?221)?\d{9}$/.test(x.replace(/[\s.-]/g, '')))) errors[d.key] = 'Chaque numéro doit avoir 9 chiffres (ex. 77 123 45 67), un par ligne.';
     if (d.key === 'whatsapp') v = v.replace(/[\s+.-]/g, '');
     if (d.key === 'site_name' && !v) errors[d.key] = 'Champ obligatoire.';
     if (d.type === 'int' && v && !/^\d{1,9}$/.test(v)) errors[d.key] = 'Nombre entier attendu.';

@@ -1,7 +1,7 @@
 import { html, raw, jsonLd } from '../lib/html.js';
 import { config } from '../config.js';
 import { db } from '../db.js';
-import { getSettings } from '../lib/settings.js';
+import { getSettings, phoneList } from '../lib/settings.js';
 import { takeFlash } from '../lib/security.js';
 import { cartCount } from '../lib/shop.js';
 import { ico, alertBox } from './ui.js';
@@ -30,6 +30,7 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
   const full = title ? `${title} — ${s.site_name}` : `${s.site_name} — ${s.slogan}`;
   const desc = description || s.slogan;
   const url = absoluteUrl(canonical || ctx.path);
+  const phones = phoneList(s);
   const wa = s.whatsapp ? `https://wa.me/${s.whatsapp}` : '';
   return '<!doctype html>\n' + html`
 <html lang="fr">
@@ -52,7 +53,7 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
 <body>
   <a class="skip-link" href="#main">Aller au contenu</a>
   ${s.show_demo_banner === '1' ? html`<div class="demo-banner">Catalogue de démonstration — les produits et prix sont fictifs.</div>` : ''}
-  <div class="topbar"><div class="container topbar__in"><span>${ico('fa-truck')} Livraison à domicile partout dans nos zones</span><span class="topbar__mid">Paiement à la livraison, Wave ou Orange Money</span><span class="topbar__r">${s.phone ? html`<a href="tel:${s.phone.replace(/\s/g, '')}">${ico('fa-phone')} ${s.phone}</a>` : html`<a href="/suivi">Suivre ma commande</a>`}</span></div></div>
+  <div class="topbar"><div class="container topbar__in"><span>${ico('fa-truck')} Livraison à domicile partout dans nos zones</span><span class="topbar__mid">Paiement à la livraison, Wave ou Orange Money</span><span class="topbar__r">${phones.length ? html`<a href="${phones[0].href}">${ico('fa-phone')} ${phones[0].show}</a>${phones[1] ? html` <span class="topbar__more">· <a href="${phones[1].href}">${phones[1].show}</a></span>` : ''}` : html`<a href="/suivi">Suivre ma commande</a>`}</span></div></div>
   <header class="hdr" id="header">
     <div class="container hdr__row">
       <button class="hdr__burger" type="button" aria-controls="drawer" aria-expanded="false" aria-label="Ouvrir le menu"><span></span><span></span><span></span></button>
@@ -88,12 +89,12 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
       <div><h2>Rayons</h2><ul>${cats.slice(0, 7).map((c) => html`<li><a href="/categorie/${c.slug}">${c.name}</a></li>`)}</ul></div>
       <div><h2>Aide</h2><ul><li><a href="/livraison">Livraison et paiement</a></li><li><a href="/suivi">Suivre ma commande</a></li><li><a href="/contact">Nous contacter</a></li><li><a href="/conditions-de-vente">Conditions de vente</a></li></ul></div>
       <div><h2>Contact</h2><ul>
-        ${s.phone ? html`<li><a href="tel:${s.phone.replace(/\s/g, '')}">${ico('fa-phone')} ${s.phone}</a></li>` : ''}
+        ${phones.map((p) => html`<li><a href="${p.href}">${ico('fa-phone')} ${p.show}</a></li>`)}
         ${wa ? html`<li><a href="${wa}" target="_blank" rel="noopener">WhatsApp</a></li>` : ''}
         ${s.email ? html`<li><a href="mailto:${s.email}">${s.email}</a></li>` : ''}
         ${s.address ? html`<li>${s.address}</li>` : ''}
         ${[['facebook', 'Facebook'], ['instagram', 'Instagram'], ['tiktok', 'TikTok']].filter(([k]) => s[k]).map(([k, l]) => html`<li><a href="${s[k]}" target="_blank" rel="noopener noreferrer">${l}</a></li>`)}
-        ${!s.phone && !wa && !s.email && !s.address ? html`<li><a href="/contact">Formulaire de contact</a></li>` : ''}
+        ${!phones.length && !wa && !s.email && !s.address ? html`<li><a href="/contact">Formulaire de contact</a></li>` : ''}
       </ul></div>
     </div>
     <div class="container ftr__bottom"><span>© ${new Date().getFullYear()} ${s.site_name}. Paiement sécurisé à la livraison, Wave ou Orange Money.</span><span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/plan-du-site">Plan du site</a></span></div>

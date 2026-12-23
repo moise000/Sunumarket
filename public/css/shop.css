@@ -329,7 +329,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 @media (max-width: 960px) {
   .hero__art { display: none; } .hero__in { grid-template-columns: 1fr; padding-bottom: 80px; } .hero h1 { max-width: none; }
   .trust ul { grid-template-columns: repeat(2, 1fr); } .trust li:nth-child(2) { border-right: 0; } .trust li:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
-  .topbar__mid { display: none; }
+  .topbar__mid, .topbar__more { display: none; }
 }
 @media (max-width: 720px) {
   .topbar__in { justify-content: center; } .topbar__r { display: none; }

@@ -3,7 +3,7 @@ import { db } from '../db.js';
 import { config } from '../config.js';
 import { HttpError } from '../lib/http.js';
 import { setFlash, limitForm, publicFormToken, checkPublicFormToken, grantOrderAccess, hasOrderAccess } from '../lib/security.js';
-import { getSettings } from '../lib/settings.js';
+import { getSettings, phoneList } from '../lib/settings.js';
 import { validate, str } from '../lib/validate.js';
 import { ORDER_STATUS, ORDER_STEPS, PAYMENT_METHODS } from '../lib/constants.js';
 import { fcfa, priceOf, PRODUCT_SELECT, PRODUCT_FROM, VISIBLE, readCart, writeCart, cartLines, checkCoupon, deliveryFee, paymentMethods, createOrder, ShopError } from '../lib/shop.js';
@@ -57,7 +57,7 @@ export function home(ctx) {
     <ol><li><b>1</b><span><strong>Choisissez</strong> vos produits et ajoutez-les au panier.</span></li><li><b>2</b><span><strong>Indiquez</strong> votre adresse et votre zone de livraison.</span></li><li><b>3</b><span><strong>Recevez</strong> vos courses et payez comme vous préférez.</span></li></ol>
   </div></section>
   ${zones.length ? html`<section class="section"><div class="container">${sectionHead('Nous livrons dans votre zone', { href: '/livraison', link: 'Tous les tarifs' })}<ul class="zones">${zones.map((z) => html`<li><strong>${z.name}</strong><span>${fcfa(z.fee)}${z.free_from != null ? html`<small>offerte dès ${fcfa(z.free_from)}</small>` : ''}</span></li>`)}</ul></div></section>` : ''}`;
-  ctx.html(layout(ctx, { title: '', body, jsonld: { '@context': 'https://schema.org', '@type': 'GroceryStore', name: s.site_name, url: config.appUrl, description: s.slogan, telephone: s.phone || undefined, currenciesAccepted: 'XOF' } }));
+  ctx.html(layout(ctx, { title: '', body, jsonld: { '@context': 'https://schema.org', '@type': 'GroceryStore', name: s.site_name, url: config.appUrl, description: s.slogan, telephone: phoneList(s)[0] ? `+221${phoneList(s)[0].tel}` : undefined, currenciesAccepted: 'XOF' } }));
 }
 
 // ───────────── Catalogue ─────────────
@@ -431,7 +431,7 @@ const etaOf = (o) => (o.zone_id ? db.value('SELECT eta_text FROM delivery_zones 
 const supportBox = (s, o) => {
   const wa = waLink(s, `Bonjour, j’ai une question sur ma commande ${o.code}.`);
   return html`<section class="help"><div><strong>Une question sur votre commande ?</strong><p class="muted">Notre équipe vous répond${s.hours ? ` (${s.hours})` : ''}.</p></div>
-    <div class="help__btns">${wa ? html`<a class="btn btn--ghost btn--sm" href="${wa}" target="_blank" rel="noopener noreferrer">${ico('fa-whatsapp')} WhatsApp</a>` : ''}${s.phone ? html`<a class="btn btn--ghost btn--sm" href="tel:${String(s.phone).replace(/\s/g, '')}">${ico('fa-phone')} ${s.phone}</a>` : ''}</div></section>`;
+    <div class="help__btns">${wa ? html`<a class="btn btn--ghost btn--sm" href="${wa}" target="_blank" rel="noopener noreferrer">${ico('fa-whatsapp')} WhatsApp</a>` : ''}${phoneList(s).slice(0, 2).map((p) => html`<a class="btn btn--ghost btn--sm" href="${p.href}">${ico('fa-phone')} ${p.show}</a>`)}</div></section>`;
 };
 const recap = (o, items) => html`<section class="panel"><h2>Récapitulatif</h2>
   <ul class="mini">${items.map((i) => html`<li><span>${i.qty} × ${i.name}${i.unit_label ? html` <small class="muted">${i.unit_label}</small>` : ''}</span><span>${fcfa(i.line_total)}</span></li>`)}</ul>
@@ -546,7 +546,7 @@ export function contactPage(ctx, { values = {}, errors = {}, status = 200, done 
   const err = (k) => (errors[k] ? html`<p class="field__error" role="alert">${errors[k]}</p>` : '');
   const body = html`<div class="container page contact"><div><h1>Nous contacter</h1><p class="lead">Une question sur une commande, un produit, une livraison ? Écrivez-nous, nous répondons rapidement.</p>
     <ul class="facts facts--col">
-      ${s.phone ? html`<li><span class="facts__ic">${ico('fa-phone')}</span><div><strong>Téléphone</strong><small><a href="tel:${s.phone.replace(/\s/g, '')}">${s.phone}</a></small></div></li>` : ''}
+      ${phoneList(s).length ? html`<li><span class="facts__ic">${ico('fa-phone')}</span><div><strong>Téléphones</strong><small>${phoneList(s).map((p, i) => html`${i ? ' · ' : ''}<a href="${p.href}">${p.show}</a>`)}</small></div></li>` : ''}
       ${s.whatsapp ? html`<li><span class="facts__ic">${ico('fa-whatsapp')}</span><div><strong>WhatsApp</strong><small><a href="https://wa.me/${String(s.whatsapp).replace(/\D/g, '')}" target="_blank" rel="noopener noreferrer">Discuter avec nous</a></small></div></li>` : ''}
       ${s.email ? html`<li><span class="facts__ic">${ico('fa-envelope')}</span><div><strong>E-mail</strong><small><a href="mailto:${s.email}">${s.email}</a></small></div></li>` : ''}
       ${s.hours ? html`<li><span class="facts__ic">${ico('fa-clock')}</span><div><strong>Horaires</strong><small>${s.hours}</small></div></li>` : ''}

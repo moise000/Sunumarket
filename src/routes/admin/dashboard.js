@@ -3,7 +3,7 @@ import { db } from '../../db.js';
 import { adminLayout, barChart, ico, pill } from '../../views/admin.js';
 import { ORDER_STATUS, ORDER_TONE } from '../../lib/constants.js';
 import { fcfa, paymentMethods } from '../../lib/shop.js';
-import { getSettings } from '../../lib/settings.js';
+import { getSettings, phoneList } from '../../lib/settings.js';
 
 const daysBack = (n) => { const out = []; for (let i = n - 1; i >= 0; i--) out.push(new Date(Date.now() - i * 864e5).toISOString().slice(0, 10)); return out; };
 const fmtDay = (d) => `${d.slice(8)}/${d.slice(5, 7)}`;
@@ -22,7 +22,7 @@ function launchChecklist(ctx) {
   const items = [
     ['Ajouter vos produits', n("SELECT COUNT(*) FROM products WHERE kind = 'product' AND published = 1") > 0, '/admin/import-produits', 'Importez un fichier CSV ou ajoutez-les un par un.'],
     ['Créer vos zones de livraison et leurs frais', n('SELECT COUNT(*) FROM delivery_zones WHERE active = 1') > 0, '/admin/zones-livraison', 'Sans zone, personne ne peut commander.'],
-    ['Renseigner le téléphone et le WhatsApp de la boutique', !!(st.phone && st.whatsapp), '/admin/parametres', 'Affichés dans l’en-tête, le pied de page et la page Contact.'],
+    ['Renseigner le téléphone et le WhatsApp de la boutique', !!(phoneList(st).length && st.whatsapp), '/admin/parametres', 'Affichés dans l’en-tête, le pied de page et la page Contact.'],
     ['Configurer le paiement Wave / Orange Money', (st.enable_wave === '1' && st.wave_number) || (st.enable_om === '1' && st.om_number) ? true : false, '/admin/parametres', 'Numéro et nom du titulaire, affichés au client.'],
     ['Ajouter votre logo', !!st.logo, '/admin/parametres', 'Facultatif mais recommandé.'],
     ['Compléter mentions légales et conditions de vente', !/Exemple|à compléter|\[/i.test(String(st.legal_notice || '')) && String(st.legal_notice || '').length > 80, '/admin/parametres', 'Nom de l’entreprise, NINEA, adresse.'],

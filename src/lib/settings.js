@@ -6,8 +6,8 @@ export const SETTING_DEFS = [
   { key: 'slogan', group: 'Identité', label: 'Slogan', type: 'text', def: 'Vos courses livrées chez vous, partout à Dakar.' },
   { key: 'logo', group: 'Identité', label: 'Logo (JPG, PNG ou WEBP)', type: 'image', def: '' },
   { key: 'show_demo_banner', group: 'Identité', label: 'Afficher le bandeau « catalogue de démonstration »', type: 'bool', def: '0' },
-  { key: 'phone', group: 'Contact', label: 'Téléphone', type: 'text', def: '' },
-  { key: 'whatsapp', group: 'Contact', label: 'WhatsApp (format international, sans « + », ex. 221770000000)', type: 'text', def: '' },
+  { key: 'phone', group: 'Contact', label: 'Téléphones (un numéro par ligne, 9 chiffres)', type: 'textarea', def: '77 918 60 43\n77 421 86 77\n76 289 40 42\n78 402 51 74' },
+  { key: 'whatsapp', group: 'Contact', label: 'WhatsApp (format international, sans « + », ex. 221770000000)', type: 'text', def: '221779186043' },
   { key: 'email', group: 'Contact', label: 'E-mail', type: 'email', def: '' },
   { key: 'address', group: 'Contact', label: 'Adresse', type: 'textarea', def: '' },
   { key: 'hours', group: 'Contact', label: 'Horaires de livraison', type: 'text', def: 'Tous les jours, de 8 h à 21 h' },
@@ -33,7 +33,7 @@ let cache = null;
 
 function load() {
   cache = { ...DEFAULTS };
-  for (const row of db.all('SELECT key, value FROM site_settings')) if (row.key in DEFAULTS) cache[row.key] = row.value;
+  for (const row of db.all('SELECT key, value FROM site_settings')) if (row.key in DEFAULTS && (row.value !== '' || !DEFAULTS[row.key])) cache[row.key] = row.value;
   return cache;
 }
 
@@ -52,4 +52,15 @@ export function saveSettings(values) {
     }
   });
   cache = null;
+}
+
+/** Numéros de contact saisis (un par ligne, ou séparés par « / », « , », « ; »). */
+export function phoneList(s = getSettings()) {
+  const out = [];
+  for (const part of String(s.phone || '').split(/[\n,;/]+/)) {
+    let d = part.replace(/\D/g, '');
+    if (d.startsWith('221') && d.length === 12) d = d.slice(3);
+    if (d.length === 9 && !out.some((o) => o.tel === d)) out.push({ tel: d, href: `tel:+221${d}`, show: d.replace(/(\d{2})(\d{3})(\d{2})(\d{2})/, '$1 $2 $3 $4') });
+  }
+  return out;
 }
