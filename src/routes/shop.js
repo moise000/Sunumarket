@@ -58,6 +58,7 @@ export function home(ctx) {
     <div class="shopx__txt"><p class="shopx__tag">Achetez malin, vivez mieux !</p><h2>Votre supermarché de proximité au Sénégal</h2>
       <p class="lead">Une vraie boutique, une équipe à votre écoute, et maintenant vos courses livrées chez vous. Passez commande en ligne ou venez nous voir au magasin.</p>
       <ul class="shopx__pts"><li>${ico('fa-cart-shopping')}<span>Large choix<br>de produits</span></li><li>${ico('fa-shield')}<span>Qualité<br>garantie</span></li><li>${ico('fa-tags')}<span>Prix<br>abordables</span></li><li>${ico('fa-handshake')}<span>Service client<br>de qualité</span></li></ul>
+      <ul class="shopx__info">${s.address ? html`<li>${ico('fa-location-dot')}<span>${s.address}</span></li>` : ''}${s.hours ? html`<li>${ico('fa-clock')}<span>${s.hours}</span></li>` : ''}</ul>
       <p class="shopx__cta"><a class="btn btn--accent" href="/boutique">${ico('fa-cart-shopping')} Commander en ligne</a>${phoneList(s)[0] ? html` <a class="btn btn--ghost" href="${phoneList(s)[0].href}">${ico('fa-phone')} ${phoneList(s)[0].show}</a>` : ''}</p></div>
   </div></section>
   <section class="section section--dark"><div class="container steps">

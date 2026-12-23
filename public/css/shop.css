@@ -576,4 +576,7 @@ h1, h2, h3 { letter-spacing: -.02em; }
 @media (max-width: 960px) { .hero__shop { justify-self: center; max-width: 520px; } .hero__shop figcaption { right: 8px; } }
 @media (max-width: 860px) { .shopx { grid-template-columns: 1fr; } .shopx__pic::before { left: -8px; right: 8px; } }
 @media (max-width: 480px) { .shopx__pts { grid-template-columns: repeat(2, 1fr); gap: 16px 10px; } .hero__shop img { border-width: 4px; border-radius: 20px; } }
-@media (max-width: 720px) { .hero__shop { display: none; } }
+@media (max-width: 720px) { .hero__shop { margin-top: 8px; } .hero__shop figcaption { right: 10px; bottom: -14px; } }
+.shopx__info { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
+.shopx__info li { display: flex; gap: 10px; align-items: flex-start; color: #1d3a1a; font-weight: 500; }
+.shopx__info .icon { color: #e6007e; flex: none; margin-top: 3px; }
