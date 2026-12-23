@@ -580,3 +580,11 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .shopx__info { list-style: none; margin: 0 0 20px; padding: 0; display: grid; gap: 8px; }
 .shopx__info li { display: flex; gap: 10px; align-items: flex-start; color: #1d3a1a; font-weight: 500; }
 .shopx__info .icon { color: #e6007e; flex: none; margin-top: 3px; }
+
+/* Photos produits : toutes présentées sur le même fond blanc, entières (jamais rognées) */
+.pic:not(.pic--empty) { background: #fff; }
+.pcard__img .pic:not(.pic--empty) img, .pdp__main .pic:not(.pic--empty) img { mix-blend-mode: normal; object-fit: contain; }
+.pdp__main:has(.pic:not(.pic--empty)) { background: #fff; }
+.pdp__thumbs img, .search__thumb img { object-fit: contain; background: #fff; }
+.cart__pic img { object-fit: contain; background: #fff; }
+.pcard__img:has(.pic:not(.pic--empty)) { background: #fff; }
