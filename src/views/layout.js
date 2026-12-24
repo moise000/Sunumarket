@@ -11,7 +11,7 @@ export const absoluteUrl = (p = '/') => new URL(p, config.appUrl).toString();
 /** Logo : le logo large de la marque par défaut ; un logo envoyé depuis l'admin remplace l'ensemble (image + nom). */
 const brandMark = (s, h) => (s.logo
   ? html`<img src="${s.logo}" alt="" width="${h}" height="${h}"><span>${s.site_name}</span>`
-  : html`<picture><source srcset="/img/sunumarket.webp" type="image/webp"><img class="brand__wide" src="/img/sunumarket.png" alt="${s.site_name}" width="${Math.round(h * 3.07)}" height="${h}" decoding="async"></picture>`);
+  : html`<picture><source srcset="/img/sunumarket-sm.webp 360w, /img/sunumarket.webp 720w" sizes="${Math.round(h * 3.07)}px" type="image/webp"><img class="brand__wide" src="/img/sunumarket-sm.png" srcset="/img/sunumarket-sm.png 360w, /img/sunumarket.png 720w" sizes="${Math.round(h * 3.07)}px" alt="${s.site_name}" width="${Math.round(h * 3.07)}" height="${h}" decoding="async"></picture>`);
 
 const NAV = [
   { label: 'Boutique', href: '/boutique' },
@@ -46,7 +46,7 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
   <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap" media="print" data-async-css><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700;800&display=swap"></noscript>
   <link rel="stylesheet" href="/css/base.css?v=${config.assetVersion}"><link rel="stylesheet" href="/css/shop.css?v=${config.assetVersion}">
   ${jsonld ? html`<script type="application/ld+json">${jsonLd(jsonld)}</script>` : ''}
 </head>

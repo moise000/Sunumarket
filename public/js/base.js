@@ -3,6 +3,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
+  // Polices : chargées sans bloquer l'affichage (le texte apparaît tout de suite avec la police du téléphone)
+  $$('link[data-async-css]').forEach((l) => { l.media = 'all'; });
+
 
   // Boutons en chargement (empêche le double envoi)
   $$('form[data-loading]').forEach((form) => form.addEventListener('submit', (e) => {

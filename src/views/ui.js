@@ -6,9 +6,14 @@ import { svgIcon } from './icons.js';
 export const ico = (n, cls = '') => svgIcon(n, cls);
 
 /** Image produit/catégorie optimisée, ou pastille emoji si aucune image. */
-export function pic(src, alt, { w = 400, emoji = '🛒', cls = '', eager = false } = {}) {
+export function pic(src, alt, { w = 400, emoji = '🛒', cls = '', eager = false, sizes = '' } = {}) {
   if (!src) return html`<div class="pic pic--empty ${cls}" aria-hidden="true"><span>${emoji}</span></div>`;
-  const sets = /res\.cloudinary\.com/.test(src) ? ` srcset="${imgUrl(src, w)} 1x, ${imgUrl(src, w * 2)} 2x"` : '';
+  let sets = '';
+  if (/res\.cloudinary\.com/.test(src)) {
+    // Plusieurs largeurs : le téléphone choisit la plus petite qui suffit (économie de données importante sur mobile)
+    const ws = [...new Set([0.5, 0.75, 1, 1.5, 2].map((k) => Math.min(2000, Math.max(80, Math.round((w * k) / 40) * 40))))];
+    sets = ` srcset="${ws.map((x) => `${imgUrl(src, x)} ${x}w`).join(', ')}" sizes="${sizes || `${w}px`}"`;
+  }
   return html`<div class="pic ${cls}"><img src="${imgUrl(src, w)}"${raw(sets)} alt="${alt}" width="${w}" height="${w}" ${eager ? raw('fetchpriority="high"') : raw('loading="lazy" decoding="async"')}></div>`;
 }
 
@@ -43,7 +48,7 @@ export function productCard(ctx, p) {
   const saving = pr.old ? pr.old - pr.price : 0;
   return html`<article class="pcard ${out ? 'is-out' : ''}" data-cat="${p.category_slug || (p.kind === 'pack' ? 'packs' : '')}">
     <div class="pcard__media">
-      <a class="pcard__img" href="/produit/${p.slug}" tabindex="-1" aria-hidden="true">${pic(p.image, p.name, { emoji: p.category_emoji || (p.kind === 'pack' ? '🎁' : '🛒') })}</a>
+      <a class="pcard__img" href="/produit/${p.slug}" tabindex="-1" aria-hidden="true">${pic(p.image, p.name, { sizes: '(max-width: 560px) 46vw, (max-width: 960px) 30vw, 240px', emoji: p.category_emoji || (p.kind === 'pack' ? '🎁' : '🛒') })}</a>
       <div class="pcard__tags">${pr.promo ? html`<span class="tag tag--promo">−${pr.pct}%</span>` : ''}${p.kind === 'pack' ? html`<span class="tag tag--pack">Pack</span>` : ''}</div>
       ${out ? html`<span class="pcard__out">Rupture de stock</span>` : html`<form class="qadd" method="post" action="/panier/ajouter" data-add>
         <input type="hidden" name="id" value="${p.id}"><input type="hidden" name="qty" value="1"><input type="hidden" name="back" value="${ctx.path + ctx.url.search}">

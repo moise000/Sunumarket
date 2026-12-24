@@ -73,5 +73,5 @@ export function deleteImage(ref) {
 export function imgUrl(url, w = 600) {
   if (!url || !HOST_RE.test(url)) return url || '';
   const width = Math.max(40, Math.min(2000, Math.round(w)));
-  return url.replace('/image/upload/', `/image/upload/f_auto,q_auto,c_limit,w_${width}/`);
+  return url.replace('/image/upload/', `/image/upload/f_auto,q_auto${width <= 480 ? ':eco' : ''},c_limit,w_${width}/`);
 }

@@ -29,7 +29,7 @@ async function serveStatic(ctx) {
     const abs = safeResolve(config.publicDir, p);
     if (!abs) throw new HttpError(404);
     const versioned = ctx.query.v !== undefined;
-    await ctx.file(abs, { cache: !config.isProd ? 'no-cache' : versioned ? 'public, max-age=604800' : 'public, max-age=3600' });
+    await ctx.file(abs, { cache: !config.isProd ? 'no-cache' : versioned ? 'public, max-age=604800' : p.startsWith('/img/') ? 'public, max-age=86400, stale-while-revalidate=604800' : 'public, max-age=3600' });
     return true;
   }
   return false;

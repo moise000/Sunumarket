@@ -139,7 +139,7 @@ test('Cloudinary : signature et envoi signé (fetch simulé)', async () => {
     assert.equal(calls[0].body.get('signature'), signParams({ folder: 'sunumarket/products', transformation: 'c_limit,w_1600,h_1600,q_auto:good', timestamp: calls[0].body.get('timestamp') }, 's'));
     assert.equal(calls[0].body.get('transformation'), 'c_limit,w_1600,h_1600,q_auto:good');
     assert.equal(publicIdFromUrl(out.url), 'sunumarket/products/a1');
-    assert.match(imgUrl(out.url, 300), /upload\/f_auto,q_auto,c_limit,w_300\/v1\//);
+    assert.match(imgUrl(out.url, 300), /upload\/f_auto,q_auto:eco,c_limit,w_300\/v1\//);
     deleteImage(out.url); await sleep(20);
     assert.equal(calls[1].url, 'https://api.cloudinary.com/v1_1/demo/image/destroy');
     await assert.rejects(() => saveImage({ filename: 'x.jpg', data: Buffer.from('pas une image') }), /Format non autorisé/);

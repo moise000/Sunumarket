@@ -151,7 +151,7 @@ export function productPage(ctx) {
     ${crumbs([{ label: 'Accueil', href: '/' }, { label: 'Boutique', href: '/boutique' }, ...(p.category_slug ? [{ label: p.category_name, href: `/categorie/${p.category_slug}` }] : []), { label: p.name }])}
     <article class="pdp" data-cat="${p.category_slug || (p.kind === 'pack' ? 'packs' : '')}">
       <div class="pdp__gallery" data-gallery>
-        <div class="pdp__main">${pic(shots[0], p.name, { w: 640, emoji: p.category_emoji || '🛒', eager: true, cls: 'pic--lg' })}${pr.promo ? html`<span class="tag tag--promo">−${pr.pct}%</span>` : ''}</div>
+        <div class="pdp__main">${pic(shots[0], p.name, { sizes: '(max-width: 860px) 92vw, 560px', w: 640, emoji: p.category_emoji || '🛒', eager: true, cls: 'pic--lg' })}${pr.promo ? html`<span class="tag tag--promo">−${pr.pct}%</span>` : ''}</div>
         ${shots.length > 1 ? html`<ul class="pdp__thumbs">${shots.map((u, i) => html`<li><a href="${imgUrl(u, 900)}" data-full="${imgUrl(u, 640)}" data-full2="${imgUrl(u, 1280)}" aria-label="Voir la photo ${i + 1}"><img src="${imgUrl(u, 96)}" alt="" width="64" height="64" loading="lazy"></a></li>`)}</ul>` : ''}
       </div>
       <div class="pdp__info">
