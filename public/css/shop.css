@@ -588,3 +588,6 @@ h1, h2, h3 { letter-spacing: -.02em; }
 .pdp__thumbs img, .search__thumb img { object-fit: contain; background: #fff; }
 .cart__pic img { object-fit: contain; background: #fff; }
 .pcard__img:has(.pic:not(.pic--empty)) { background: #fff; }
+
+.ftr__credit { margin: 0 auto; padding: 0 0 26px; font-size: .84rem; color: #cfe4cb; text-align: center; } .ftr__credit a { color: #fff; text-decoration: underline; text-underline-offset: 3px; } .ftr__credit strong { color: #fff; }
+.ftr__credit a { white-space: nowrap; } @media (max-width: 720px) { .ftr__credit { padding-bottom: 84px; } }

@@ -98,6 +98,7 @@ export function layout(ctx, { title, description = '', body, canonical, image, n
       </ul></div>
     </div>
     <div class="container ftr__bottom"><span>© ${new Date().getFullYear()} ${s.site_name}. Paiement sécurisé à la livraison, Wave ou Orange Money.</span><span><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a> · <a href="/plan-du-site">Plan du site</a></span></div>
+    <p class="container ftr__credit">Site conçu et réalisé par <strong>Moussa Doumbouya</strong> · <a href="tel:+221777362590">77 736 25 90</a> · <a href="https://wa.me/221777362590" target="_blank" rel="noopener">WhatsApp</a></p>
   </footer>
   <div class="toast" role="status" aria-live="polite" hidden></div>
   ${wa ? html`<a class="wa-fab" href="${wa}" target="_blank" rel="noopener" aria-label="Commander ou poser une question sur WhatsApp">${ico('fa-phone-volume')}<span>WhatsApp</span></a>` : ''}
