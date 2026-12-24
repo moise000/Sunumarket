@@ -270,7 +270,15 @@ export function cartCode(ctx) {
 
 // ───────────── Instructions de paiement mobile ─────────────
 const PAY = { wave: { label: 'Wave', num: 'wave_number', holder: 'wave_holder', cls: 'wave' }, orange_money: { label: 'Orange Money', num: 'om_number', holder: 'om_holder', cls: 'om' } };
-export function payBox(s, method, total, { hidden = false } = {}) {
+/** Lien d'ouverture de l'appli de paiement : le lien marchand configuré (montant ajouté pour Wave) ; Orange Money sans lien : menu USSD #144#. */
+export function payLink(s, method, total) {
+  const raw = method === 'wave' ? s.wave_link : s.om_link;
+  if (raw && /^https:\/\//.test(raw)) {
+    try { const u = new URL(raw); if (/(^|\.)wave\.com$/.test(u.hostname)) u.searchParams.set('amount', String(total)); return { href: u.toString(), ext: true }; } catch { /* lien invalide : ignoré */ }
+  }
+  return method === 'orange_money' ? { href: 'tel:%23144%23', ext: false, ussd: true } : null;
+}
+export function payBox(s, method, total, { hidden = false, actions = true } = {}) {
   const m = PAY[method]; if (!m) return '';
   const num = s[m.num];
   return html`<div class="paybox paybox--${m.cls}" data-paybox="${method}" ${hidden ? raw('hidden') : ''}>
@@ -279,7 +287,7 @@ export function payBox(s, method, total, { hidden = false } = {}) {
     ${s[m.holder] ? html`<p class="paybox__holder">Au nom de : <strong>${s[m.holder]}</strong></p>` : ''}
     <p class="paybox__amt">Montant exact à envoyer : <strong data-pay-total>${fcfa(total)}</strong></p>
     <ol class="paybox__steps"><li>Ouvrez ${m.label} sur votre téléphone.</li><li>Envoyez le montant ci-dessus au numéro indiqué.</li><li>Notez la référence de la transaction et indiquez-la ici (ou après la commande).</li></ol>
-    ${method === 'wave' && s.wave_link && /^https:\/\//.test(s.wave_link) ? html`<p><a class="btn btn--primary btn--sm" href="${s.wave_link}" target="_blank" rel="noopener noreferrer">Payer avec Wave</a></p>` : ''}
+    ${actions ? (() => { const l = payLink(s, method, total); return l ? html`<p class="paybox__go"><a class="btn btn--primary" href="${l.href}" ${l.ext ? raw('target="_blank" rel="noopener noreferrer"') : ''}>${ico('fa-phone')} ${l.ussd ? 'Ouvrir Orange Money (#144#)' : html`Payer ${fcfa(total)} avec ${m.label}`}</a></p>${l.ussd ? html`<p class="muted paybox__hint">Le menu Orange Money s’ouvre sur votre téléphone : choisissez « Transfert d’argent », entrez le numéro ci-dessus et le montant exact.</p>` : html`<p class="muted paybox__hint">L’application ${m.label} s’ouvre avec le montant déjà rempli. Revenez ensuite ici indiquer la référence.</p>`}` : ''; })() : ''}
   </div>`;
 }
 
@@ -347,7 +355,7 @@ function checkoutPage(ctx, { values = {}, errors = {}, status = 200 } = {}) {
       <fieldset class="panel"><legend class="panel__legend">3. Paiement</legend>
         <div class="pay">${methods.map((m, i) => html`<label class="pay__opt"><input type="radio" name="payment" value="${m}" ${(v('payment') || methods[0]) === m ? raw('checked') : ''} data-pay><span><strong>${PAYMENT_METHODS[m]}</strong>
           ${m === 'cod' ? html`<small>Vous payez au livreur à la réception.</small>` : html`<small>Vous envoyez l’argent au numéro de la boutique (affiché ci-dessous) — maintenant ou après la commande.</small>`}</span></label>`)}</div>
-        ${methods.filter((m) => m !== 'cod').map((m) => payBox(s, m, subtotal - cp.discount + (sel ? fee(sel) : 0), { hidden: true }))}
+        ${methods.filter((m) => m !== 'cod').map((m) => payBox(s, m, subtotal - cp.discount + (sel ? fee(sel) : 0), { hidden: true, actions: false }))}
         <div class="field ${errors.payment_ref ? 'has-error' : ''}" data-ref hidden><label class="field__label" for="f-ref">Référence de la transaction (facultatif, vous pouvez l’envoyer après la commande)</label><input class="input" id="f-ref" name="payment_ref" value="${v('payment_ref')}" maxlength="60">${err('payment_ref')}<p class="field__help">Votre commande est confirmée dès que nous recevons le paiement.</p></div>
         ${err('payment')}</fieldset>
     </div>

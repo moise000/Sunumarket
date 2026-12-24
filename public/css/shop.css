@@ -591,3 +591,6 @@ h1, h2, h3 { letter-spacing: -.02em; }
 
 .ftr__credit { margin: 0 auto; padding: 0 0 26px; font-size: .84rem; color: #cfe4cb; text-align: center; } .ftr__credit a { color: #fff; text-decoration: underline; text-underline-offset: 3px; } .ftr__credit strong { color: #fff; }
 .ftr__credit a { white-space: nowrap; } @media (max-width: 720px) { .ftr__credit { padding-bottom: 84px; } }
+
+.paybox__go { margin: 14px 0 6px; } .paybox__go .btn { width: 100%; justify-content: center; min-height: 52px; font-size: 1.05rem; }
+.paybox__hint { margin: 0; font-size: .86rem; }
